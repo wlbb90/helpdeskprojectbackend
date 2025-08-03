@@ -7,7 +7,7 @@ public enum Prioridade {
 	 * com  sequência definida aqui iniciando por 0. Dessa forma, caso fosse adicionado mais um item ao enum, esta
 	 * classificação poderia perder a ordem definida inicialmente. A solução mais simoples é adicionar um código
 	 * com valor fixo e uma descrição, conforme feito a seguir. Assim a equencia definida inicialmente não se perde
-	 * e pode-se adicionar mais status ao enum sem prejuízos.
+	 * e pode-se adicionar mais prioridades ao enum sem prejuízos.
 	 */
 	
 	BAIXA(0, "BAIXA"),
