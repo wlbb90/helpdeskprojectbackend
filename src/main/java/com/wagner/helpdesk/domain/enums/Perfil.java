@@ -14,6 +14,7 @@ public enum Perfil {
 	 * e pode-se adicionar mais perfil ao enum sem prejuízos.
 	 */
 	
+	
 	/** The admin. */
 	ADMIN(0, "ROLE_ADMIN"),
 	
@@ -29,6 +30,7 @@ public enum Perfil {
 	/** The descricao. */
 	private String descricao;
 	
+
 	/**
 	 * Instantiates a new perfil.
 	 *
@@ -80,6 +82,9 @@ public enum Perfil {
 			}
 		}
 		
+		/*
+		 * Esta exceção trata de argumentos ilegais.
+		 */
 		throw new IllegalArgumentException("Perfil Inválido");
 	}
 	
