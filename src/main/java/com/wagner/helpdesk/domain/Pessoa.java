@@ -39,7 +39,7 @@ public abstract class Pessoa implements Serializable{
 	
 	/** The cpf. */
 	@Column(unique = true)
-	protected Integer cpf;
+	protected String cpf;
 	
 	/** The email. */
 	@Column(unique = true)
@@ -74,7 +74,7 @@ public abstract class Pessoa implements Serializable{
 	 * @param email the email
 	 * @param senha the senha
 	 */
-	public Pessoa(Integer id, String nome, Integer cpf, String email, String senha) {
+	public Pessoa(Integer id, String nome, String cpf, String email, String senha) {
 		super();
 		this.id = id;
 		this.nome = nome;
