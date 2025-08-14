@@ -125,7 +125,7 @@ public abstract class Pessoa implements Serializable{
 	 *
 	 * @return the cpf
 	 */
-	public Integer getCpf() {
+	public String getCpf() {
 		return cpf;
 	}
 
@@ -134,7 +134,7 @@ public abstract class Pessoa implements Serializable{
 	 *
 	 * @param cpf the new cpf
 	 */
-	public void setCpf(Integer cpf) {
+	public void setCpf(String cpf) {
 		this.cpf = cpf;
 	}
 
