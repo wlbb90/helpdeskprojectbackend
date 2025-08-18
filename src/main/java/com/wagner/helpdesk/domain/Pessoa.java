@@ -18,14 +18,14 @@ import javax.persistence.Id;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.wagner.helpdesk.domain.enums.Perfil;
 
+// TODO: Auto-generated Javadoc
 /**
  * The Class Pessoa.
  */
 @Entity
 public abstract class Pessoa implements Serializable{
-	/**
-	 * 
-	 */
+	
+	/** The Constant serialVersionUID. */
 	private static final long serialVersionUID = 1L;
 
 	/** The id. */
@@ -120,12 +120,14 @@ public abstract class Pessoa implements Serializable{
 		this.nome = nome;
 	}
 
+
+
 	/**
 	 * Gets the cpf.
 	 *
 	 * @return the cpf
 	 */
-	public Integer getCpf() {
+	public String getCpf() {
 		return cpf;
 	}
 
@@ -134,7 +136,7 @@ public abstract class Pessoa implements Serializable{
 	 *
 	 * @param cpf the new cpf
 	 */
-	public void setCpf(Integer cpf) {
+	public void setCpf(String cpf) {
 		this.cpf = cpf;
 	}
 
@@ -184,9 +186,9 @@ public abstract class Pessoa implements Serializable{
 	}
 
 	/**
-	 *add a perfil.
+	 * add a perfil.
 	 *
-	 * @param perfis the new perfis
+	 * @param perfil the perfil
 	 */
 	public void addPerfil(Perfil perfil) {
 		this.perfis.add(perfil.getCodigo());
@@ -213,11 +215,11 @@ public abstract class Pessoa implements Serializable{
 	
 	
 	/**
-	 * 
 	 * O método equals verifica se dois objetos são "iguais" com base em seus atributos,
 	 * enquanto o hashCode gera um código numérico que representa o objeto,
 	 * permitindo que coleções encontrem objetos de forma rápida.
-	 * 
+	 *
+	 * @return the int
 	 */
 	
 	/**
