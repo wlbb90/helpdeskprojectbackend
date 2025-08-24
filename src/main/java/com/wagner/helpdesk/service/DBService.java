@@ -31,6 +31,8 @@ public class DBService {
 	@Autowired
 	private ChamadoRepository chamadoRepository;
 	public void instaciaDB() {
+		
+		
 		Tecnico tec1 = new Tecnico(null, "Bill Gates", "76045777093", "bill@mail.com", "123");
 		tec1.addPerfil(Perfil.ADMIN);
 		

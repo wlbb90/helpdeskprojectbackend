@@ -6,6 +6,7 @@ import java.util.List;
 import javax.persistence.Entity;
 import javax.persistence.OneToMany;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.wagner.helpdesk.domain.enums.Perfil;
 
 @Entity
@@ -13,6 +14,9 @@ public class Tecnico extends Pessoa{
 
 	private static final long serialVersionUID = 1L;
 	
+	@JsonIgnore /* considerando que estamos trabalhando com requisições, ao requisitar o tecnico o mesmo deverá trazer junto sua lista de chamados,
+	e cada chamado deverá trazer junto seu tecnico, causando assim o loop.
+	Chamamos isso de problema de serialização, esta anotação evita isto */
 	@OneToMany(mappedBy = "tecnico")
 	private List<Chamado> chamados = new ArrayList<>();
 	
