@@ -1,5 +1,9 @@
 package com.wagner.helpdesk.domain.enums;
 
+/**
+ * The Enum Status.
+ * @author wagner.braga
+ */
 public enum Status {
 
 	/*
@@ -10,23 +14,60 @@ public enum Status {
 	 * e pode-se adicionar mais status ao enum sem prejuízos.
 	 */
 	
+	/** The aberto. */
 	ABERTO(0, "ABERTO"),
+	
+	/** The andamento. */
 	ANDAMENTO(1, "ANDAMENTO"),
+	
+	/** The encerrado. */
 	ENCERRADO(2, "ENCERRADO");
 	
+	/** The codigo. */
 	private Integer codigo;
+	
+	/** The descricao. */
 	private String descricao;
+	
+	/**
+	 * Instantiates a new status.
+	 *
+	 * @param codigo the codigo
+	 * @param descricao the descricao
+	 */
 	private Status(Integer codigo, String descricao) {
 		this.codigo = codigo;
 		this.descricao = descricao;
 	}
+	
+	/**
+	 * Gets the codigo.
+	 *
+	 * @return the codigo
+	 */
 	public Integer getCodigo() {
 		return codigo;
 	}
+	
+	/**
+	 * Gets the descricao.
+	 *
+	 * @return the descricao
+	 */
 	public String getDescricao() {
 		return descricao;
 	}
 	
+	/**
+	 * To enum.
+	 *
+	 * Este método, chamado toEnum, serve como um conversor.
+	 * Ele recebe um código numérico (Integer) e o transforma na sua constante de enum Status correspondente.
+	 * Se o código não existir, ele lança um erro para indicar que o valor é inválido.
+	 * 
+	 * @param codigo the codigo
+	 * @return the status
+	 */
 	public static Status toEnum(Integer codigo) {
 		if(codigo == null) {
 			return null;
