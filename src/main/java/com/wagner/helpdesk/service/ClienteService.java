@@ -1,5 +1,6 @@
 package com.wagner.helpdesk.service;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +21,10 @@ public class ClienteService {
 			
 		return obj.orElse(null);
 		
+	}
+
+	public List<Cliente> findAll() {
+		return repository.findAll();
 	}
 	
 }
