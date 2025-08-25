@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.wagner.helpdesk.domain.Tecnico;
+import com.wagner.helpdesk.domain.dtos.TecnicoDTO;
 import com.wagner.helpdesk.service.TecnicoService;
 
 @RestController //indica que a classe é um controlador rest
@@ -18,11 +19,11 @@ public class TecnicoResource {
 	private TecnicoService service; // considerando que a classe de serviço e os métodos já estão criados.
 	
 	@GetMapping(value = "/{id}") //estou informando que estou recebendo uma variável de path
-	public ResponseEntity<Tecnico> findById(@PathVariable Integer id){
+	public ResponseEntity<TecnicoDTO> findById(@PathVariable Integer id){
 		
 		Tecnico obj = service.findById(id);
 		
-		return ResponseEntity.ok().body(obj);
+		return ResponseEntity.ok().body(new TecnicoDTO(obj));
 		
 	}
 	

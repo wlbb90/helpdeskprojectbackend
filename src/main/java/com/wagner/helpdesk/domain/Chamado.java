@@ -15,12 +15,10 @@ import com.wagner.helpdesk.domain.enums.Prioridade;
 import com.wagner.helpdesk.domain.enums.Status;
 
 
-/**
- * The Class Chamado.
- */
 @Entity
 public class Chamado implements Serializable{
 
+	/** The Constant serialVersionUID. */
 	private static final long serialVersionUID = 1L;
 
 	/** The id. */
@@ -67,6 +65,17 @@ public class Chamado implements Serializable{
 	}
 
 
+	/**
+	 * Instantiates a new chamado.
+	 *
+	 * @param id the id
+	 * @param prioridade the prioridade
+	 * @param status the status
+	 * @param titulo the titulo
+	 * @param observacoes the observacoes
+	 * @param tecnico the tecnico
+	 * @param cliente the cliente
+	 */
 	public Chamado(Integer id, Prioridade prioridade, Status status,
 			String titulo, String observacoes, Tecnico tecnico, Cliente cliente) {
 		super();
@@ -218,6 +227,48 @@ public class Chamado implements Serializable{
 	 */
 	public void setCliente(Cliente cliente) {
 		this.cliente = cliente;
+	}
+
+
+
+	
+	/**
+	 * Gets the data abertura.
+	 *
+	 * @return the data abertura
+	 */
+	public LocalDate getDataAbertura() {
+		return dataAbertura;
+	}
+
+
+	/**
+	 * Sets the data abertura.
+	 *
+	 * @param dataAbertura the new data abertura
+	 */
+	public void setDataAbertura(LocalDate dataAbertura) {
+		this.dataAbertura = dataAbertura;
+	}
+
+
+	/**
+	 * Gets the data fechamento.
+	 *
+	 * @return the data fechamento
+	 */
+	public LocalDate getDataFechamento() {
+		return dataFechamento;
+	}
+
+
+	/**
+	 * Sets the data fechamento.
+	 *
+	 * @param dataFechamento the new data fechamento
+	 */
+	public void setDataFechamento(LocalDate dataFechamento) {
+		this.dataFechamento = dataFechamento;
 	}
 
 
