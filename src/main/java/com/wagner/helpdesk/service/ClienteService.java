@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.wagner.helpdesk.domain.Cliente;
+import com.wagner.helpdesk.domain.dtos.ClienteDTO;
 import com.wagner.helpdesk.repositories.ClienteRepository;
 
 @Service
@@ -25,6 +26,18 @@ public class ClienteService {
 
 	public List<Cliente> findAll() {
 		return repository.findAll();
+	}
+
+	public Cliente create(ClienteDTO objDTO) {
+		/*
+		 * caso o id passado na requisição já exista ele vai atualizar ao invés de criar,
+		 * por isso adicionamos essa linha, para garantir que isto não vai ocorrer.
+		 */
+		objDTO.setId(null);
+
+		Cliente newObj = new Cliente(objDTO);
+		return repository.save(newObj);
+		
 	}
 	
 }

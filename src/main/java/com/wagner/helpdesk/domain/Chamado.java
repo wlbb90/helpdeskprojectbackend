@@ -11,6 +11,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.wagner.helpdesk.domain.dtos.ChamadoDTO;
 import com.wagner.helpdesk.domain.enums.Prioridade;
 import com.wagner.helpdesk.domain.enums.Status;
 
@@ -87,6 +88,21 @@ public class Chamado implements Serializable{
 		this.observacoes = observacoes;
 		this.tecnico = tecnico;
 		this.cliente = cliente;
+	}
+	
+	
+	/*
+	 * Construtor utilizado para converter o ObjetoDTO no Objeto
+	 */
+	public Chamado(ChamadoDTO objDTO) {
+		this.id = objDTO.getId();
+		this.dataAbertura = objDTO.getDataAbertura();
+		this.dataFechamento = objDTO.getDataFechamento();
+		this.prioridade = Prioridade.toEnum(objDTO.getPrioridade());
+		this.status = Status.toEnum(objDTO.getStatus());
+		this.titulo = objDTO.getTitulo();
+		this.observacoes = objDTO.getObservacoes();
+
 	}
 
 

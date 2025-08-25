@@ -39,17 +39,19 @@ public class TecnicoDTO implements Serializable{
 
 	public TecnicoDTO() {
 		super();
+		addPerfil(Perfil.TECNICO);
 	}
 
-	public TecnicoDTO(Tecnico obj) {
+	public TecnicoDTO(Tecnico objDTO) {
 		super();
-		this.id = obj.getId();
-		this.nome = obj.getNome();
-		this.cpf = obj.getCpf();
-		this.email = obj.getEmail();
-		this.senha = obj.getSenha();
-		this.perfis = obj.getPerfis().stream().map(x -> x.getCodigo()).collect(Collectors.toSet());
-		this.dataCriacao = obj.getDataCriacao();
+		this.id = objDTO.getId();
+		this.nome = objDTO.getNome();
+		this.cpf = objDTO.getCpf();
+		this.email = objDTO.getEmail();
+		this.senha = objDTO.getSenha();
+		this.perfis = objDTO.getPerfis().stream().map(x -> x.getCodigo()).collect(Collectors.toSet());
+		this.dataCriacao = objDTO.getDataCriacao();
+		addPerfil(Perfil.TECNICO);
 	}
 
 	public Integer getId() {
@@ -101,7 +103,7 @@ public class TecnicoDTO implements Serializable{
 	 *
 	 * @param perfil the perfil
 	 */
-	public void addPerfis(Perfil perfil) {
+	public void addPerfil(Perfil perfil) {
 		this.perfis.add(perfil.getCodigo());
 	}
 

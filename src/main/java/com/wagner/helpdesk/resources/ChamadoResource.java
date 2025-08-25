@@ -1,5 +1,6 @@
 package com.wagner.helpdesk.resources;
 
+import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -7,15 +8,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.wagner.helpdesk.domain.Chamado;
 import com.wagner.helpdesk.domain.dtos.ChamadoDTO;
 import com.wagner.helpdesk.service.ChamadoService;
 
 @RestController //indica que a classe é um controlador rest
-@RequestMapping(value = "/chamados") // indica que esta classe é um endpont e já indica o seu caminho de acesso na URL, ex: 'localhost:8080/clientes'
+@RequestMapping(value = "/chamados") // indica que esta classe é um endpont e já indica o seu caminho de acesso na URL, ex: 'localhost:8080/Chamados'
 public class ChamadoResource {
 
 	@Autowired
@@ -39,6 +43,27 @@ public class ChamadoResource {
 		
 		return ResponseEntity.ok().body(listDTO);
 		
+	}
+	
+	@PostMapping // é usado para enviar dados para um servidor para que ele os processe e os salve ou os crie.
+	public ResponseEntity<ChamadoDTO> create(@RequestBody ChamadoDTO objDTO) {
+		/*
+		 * A anotação @RequestBody faz com que o Spring pegue os dados do corpo da
+		 * requisição e os converta automaticamente em um objeto Java.
+		 */
+
+		Chamado newObj = service.create(objDTO);
+
+		/*
+		 * O propósito dessa linha é criar a URL para o novo recurso que acabou de ser
+		 * criado e devolvê-la na resposta HTTP. Em APIs REST, é uma boa prática
+		 * retornar o status 201 Created e incluir o cabeçalho Location com a URI do
+		 * recurso recém-criado.
+		 */
+		URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(newObj.getId()).toUri();
+
+		return ResponseEntity.created(uri).build();
+
 	}
 	
 }

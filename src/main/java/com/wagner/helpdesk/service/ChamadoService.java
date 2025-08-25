@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.wagner.helpdesk.domain.Chamado;
+import com.wagner.helpdesk.domain.dtos.ChamadoDTO;
 import com.wagner.helpdesk.repositories.ChamadoRepository;
 
 @Service
@@ -25,6 +26,18 @@ public class ChamadoService {
 
 	public List<Chamado> findAll() {
 		return repository.findAll();
+	}
+
+	public Chamado create(ChamadoDTO objDTO) {
+		/*
+		 * caso o id passado na requisição já exista ele vai atualizar ao invés de criar,
+		 * por isso adicionamos essa linha, para garantir que isto não vai ocorrer.
+		 */
+		objDTO.setId(null);
+
+		Chamado newObj = new Chamado(objDTO);
+		return repository.save(newObj);
+		
 	}
 	
 	
