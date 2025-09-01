@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import com.wagner.helpdesk.service.exceptions.DataIntegrityViolationException;
 import com.wagner.helpdesk.service.exceptions.ObjectNotFoundException;
 
 @ControllerAdvice /*
@@ -37,9 +38,10 @@ public class ResourceExceptionHandle {
 				"Object Not Found", ex.getMessage(), request.getRequestURI());
 
 		/*
-		 * StandardError error = new StandardError(...): Aqui, um novo objeto StandardError é criado.
-		 * Esse objeto classe personalizada que criamos para padronizar as mensagens de erro da nossa API.
-		 * Os parâmetros do construtor são:
+		 * StandardError error = new StandardError(...): Aqui, um novo objeto
+		 * StandardError é criado. Esse objeto classe personalizada que criamos para
+		 * padronizar as mensagens de erro da nossa API. Os parâmetros do construtor
+		 * são:
 		 * 
 		 * System.currentTimeMillis(): O timestamp atual, para indicar quando o erro
 		 * ocorreu em milissegundos.
@@ -54,13 +56,25 @@ public class ResourceExceptionHandle {
 		 */
 
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
-		
+
 		/*
 		 * Esta linha constrói e retorna a resposta HTTP.
-		 * ResponseEntity.status(HttpStatus.NOT_FOUND): Define o status da resposta como 404 Not Found. 
-		 * .body(error): Coloca o objeto StandardError que acabamos de criar no corpo da resposta.
+		 * ResponseEntity.status(HttpStatus.NOT_FOUND): Define o status da resposta como
+		 * 404 Not Found. .body(error): Coloca o objeto StandardError que acabamos de
+		 * criar no corpo da resposta.
 		 */
-		
+
+	}
+
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<StandardError> dataIntegrityViolationException(DataIntegrityViolationException ex,
+			HttpServletRequest request) {
+
+		StandardError error = new StandardError(System.currentTimeMillis(), HttpStatus.BAD_REQUEST.value(),
+				"Data Violation", ex.getMessage(), request.getRequestURI());
+
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+
 	}
 
 }

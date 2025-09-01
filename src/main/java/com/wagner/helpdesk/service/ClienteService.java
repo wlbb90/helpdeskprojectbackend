@@ -7,14 +7,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.wagner.helpdesk.domain.Cliente;
+import com.wagner.helpdesk.domain.Pessoa;
 import com.wagner.helpdesk.domain.dtos.ClienteDTO;
+import com.wagner.helpdesk.domain.dtos.TecnicoDTO;
 import com.wagner.helpdesk.repositories.ClienteRepository;
+import com.wagner.helpdesk.repositories.PessoaRepository;
+import com.wagner.helpdesk.service.exceptions.DataIntegrityViolationException;
 
 @Service
 public class ClienteService {
 
 	@Autowired
 	private ClienteRepository repository; // como estende do JpaRepository já vão ter métodos quepoderemos utilizar
+	
+	@Autowired
+	private PessoaRepository pessoaRepository;
 	
 	public Cliente findById(Integer id) {
 		
@@ -34,10 +41,22 @@ public class ClienteService {
 		 * por isso adicionamos essa linha, para garantir que isto não vai ocorrer.
 		 */
 		objDTO.setId(null);
-
+		validaPorCpfEEmail(objDTO);
 		Cliente newObj = new Cliente(objDTO);
 		return repository.save(newObj);
 		
+	}
+	
+	private void validaPorCpfEEmail(ClienteDTO objDTO) {
+		Optional<Pessoa> obj = pessoaRepository.findByCpf(objDTO.getCpf());
+		if(obj.isPresent() && obj.get().getId() != objDTO.getId()) {
+			throw new DataIntegrityViolationException("CPF já cadastrado no sistema!");
+		}
+		
+		obj = pessoaRepository.findByEmail(objDTO.getEmail());
+		if(obj.isPresent() && obj.get().getId() != objDTO.getId()) {
+			throw new DataIntegrityViolationException("E-mail já cadastrado no sistema!");
+		}
 	}
 	
 }
