@@ -4,6 +4,8 @@ import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import javax.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -48,7 +50,7 @@ public class TecnicoResource {
 	}
 
 	@PostMapping // é usado para enviar dados para um servidor para que ele os processe e os salve ou os crie.
-	public ResponseEntity<TecnicoDTO> create(@RequestBody TecnicoDTO objDTO) {
+	public ResponseEntity<TecnicoDTO> create(@Valid @RequestBody TecnicoDTO objDTO) {
 		/*
 		 * A anotação @RequestBody faz com que o Spring pegue os dados do corpo da
 		 * requisição e os converta automaticamente em um objeto Java.
