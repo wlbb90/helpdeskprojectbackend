@@ -3,6 +3,8 @@ package com.wagner.helpdesk.service;
 import java.util.List;
 import java.util.Optional;
 
+import javax.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -46,6 +48,26 @@ public class TecnicoService {
 		return repository.save(newObj);
 		
 	}
+	
+	public Tecnico update(Integer id, @Valid TecnicoDTO objDto) {
+		objDto.setId(null);
+		Tecnico oldObj = findById(id);
+		validaPorCpfEEmail(objDto);
+		oldObj = new Tecnico(objDto);
+		
+		return repository.save(oldObj);
+	}
+	
+	public void delete(Integer id) {
+
+		Tecnico obj= findById(id);
+		if(obj.getChamados().size()> 0) {
+			throw new DataIntegrityViolationException("Este técnico possui chamados e não pode ser deletado");
+		}
+		
+	
+		repository.deleteById(id);
+	}
 
 	private void validaPorCpfEEmail(TecnicoDTO objDTO) {
 		Optional<Pessoa> obj = pessoaRepository.findByCpf(objDTO.getCpf());
@@ -58,5 +80,9 @@ public class TecnicoService {
 			throw new DataIntegrityViolationException("E-mail já cadastrado no sistema!");
 		}
 	}
+
+
+
+
 	
 }
