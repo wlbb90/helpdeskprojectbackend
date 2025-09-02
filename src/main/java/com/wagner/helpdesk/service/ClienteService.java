@@ -3,13 +3,14 @@ package com.wagner.helpdesk.service;
 import java.util.List;
 import java.util.Optional;
 
+import javax.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.wagner.helpdesk.domain.Cliente;
 import com.wagner.helpdesk.domain.Pessoa;
 import com.wagner.helpdesk.domain.dtos.ClienteDTO;
-import com.wagner.helpdesk.domain.dtos.TecnicoDTO;
 import com.wagner.helpdesk.repositories.ClienteRepository;
 import com.wagner.helpdesk.repositories.PessoaRepository;
 import com.wagner.helpdesk.service.exceptions.DataIntegrityViolationException;
@@ -45,6 +46,26 @@ public class ClienteService {
 		Cliente newObj = new Cliente(objDTO);
 		return repository.save(newObj);
 		
+	}
+	
+	public Cliente update(Integer id, @Valid ClienteDTO objDto) {
+		objDto.setId(null);
+		Cliente oldObj = findById(id);
+		validaPorCpfEEmail(objDto);
+		oldObj = new Cliente(objDto);
+		
+		return repository.save(oldObj);
+	}
+	
+	public void delete(Integer id) {
+
+		Cliente obj= findById(id);
+		if(obj.getChamados().size()> 0) {
+			throw new DataIntegrityViolationException("Este Cliente possui chamados e não pode ser deletado");
+		}
+		
+	
+		repository.deleteById(id);
 	}
 	
 	private void validaPorCpfEEmail(ClienteDTO objDTO) {
