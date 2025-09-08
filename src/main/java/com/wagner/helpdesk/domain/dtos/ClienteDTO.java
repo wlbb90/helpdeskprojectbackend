@@ -6,6 +6,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import javax.validation.constraints.NotNull;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.wagner.helpdesk.domain.Cliente;
 import com.wagner.helpdesk.domain.enums.Perfil;
@@ -20,15 +22,19 @@ public class ClienteDTO implements Serializable {
 	protected Integer id;
 	
 	/** The nome. */
+	@NotNull(message = "Campo NOME é requerido")
 	protected String nome;
 	
 	/** The cpf. */
+	@NotNull(message = "Campo CPF é requerido")
 	protected String cpf;
 	
 	/** The email. */
+	@NotNull(message = "Campo EMAIL é requerido")
 	protected String email;
 	
 	/** The senha. */
+	@NotNull(message = "Campo SENHA é requerido")
 	protected String senha;
 	
 	/** The perfis. */
