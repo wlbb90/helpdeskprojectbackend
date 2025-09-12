@@ -58,10 +58,10 @@ public class ChamadoService {
 		return repository.save(oldObj);
 	}
 	
-	public void delete(Integer id) {
-		
-		repository.deleteById(id);
-	}
+//	public void delete(Integer id) {
+//		
+//		repository.deleteById(id);
+//	}
 
 	
 	private Chamado newChamado(ChamadoDTO obj) {

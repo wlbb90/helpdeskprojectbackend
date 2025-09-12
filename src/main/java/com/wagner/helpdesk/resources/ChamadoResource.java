@@ -52,7 +52,7 @@ public class ChamadoResource {
 	}
 	
 	@PostMapping // é usado para enviar dados para um servidor para que ele os processe e os salve ou os crie.
-	public ResponseEntity<ChamadoDTO> create(@RequestBody ChamadoDTO objDTO) {
+	public ResponseEntity<ChamadoDTO> create(@RequestBody @Valid ChamadoDTO objDTO) {
 		/*
 		 * A anotação @RequestBody faz com que o Spring pegue os dados do corpo da
 		 * requisição e os converta automaticamente em um objeto Java.
@@ -81,13 +81,13 @@ public class ChamadoResource {
 
 	}
 	
-	@DeleteMapping(value = "/{id}") // estou informando que estou recebendo uma variável de path
-	public ResponseEntity<ChamadoDTO> delete(@PathVariable Integer id) {
-
-		service.delete(id);
-
-		return ResponseEntity.noContent().build();
-
-	}
+//	@DeleteMapping(value = "/{id}") // estou informando que estou recebendo uma variável de path
+//	public ResponseEntity<ChamadoDTO> delete(@PathVariable Integer id) {
+//
+//		service.delete(id);
+//
+//		return ResponseEntity.noContent().build();
+//
+//	}
 	
 }
