@@ -8,6 +8,7 @@ import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -51,6 +52,7 @@ public class ChamadoResource {
 		
 	}
 	
+	@PreAuthorize("hasAnyRole('ADMIN', 'CLIENTE')")
 	@PostMapping // é usado para enviar dados para um servidor para que ele os processe e os salve ou os crie.
 	public ResponseEntity<ChamadoDTO> create(@RequestBody @Valid ChamadoDTO objDTO) {
 		/*
@@ -72,6 +74,7 @@ public class ChamadoResource {
 
 	}
 	
+	@PreAuthorize("hasAnyRole('ADMIN', 'CLIENTE')")
 	@PutMapping(value = "/{id}") 
 	public ResponseEntity<ChamadoDTO> update(@PathVariable Integer id, @Valid @RequestBody ChamadoDTO objDto) {
 
@@ -81,13 +84,14 @@ public class ChamadoResource {
 
 	}
 	
-//	@DeleteMapping(value = "/{id}") // estou informando que estou recebendo uma variável de path
-//	public ResponseEntity<ChamadoDTO> delete(@PathVariable Integer id) {
-//
-//		service.delete(id);
-//
-//		return ResponseEntity.noContent().build();
-//
-//	}
+	@PreAuthorize("hasAnyRole('ADMIN', 'CLIENTE')")
+	@DeleteMapping(value = "/{id}") // estou informando que estou recebendo uma variável de path
+	public ResponseEntity<ChamadoDTO> delete(@PathVariable Integer id) {
+
+		service.delete(id);
+
+		return ResponseEntity.noContent().build();
+
+	}
 	
 }

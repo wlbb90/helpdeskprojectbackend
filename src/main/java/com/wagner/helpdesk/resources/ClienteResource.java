@@ -8,6 +8,7 @@ import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -49,6 +50,7 @@ public class ClienteResource {
 		
 	}
 	
+	@PreAuthorize("hasAnyRole('CLIENTE')")
 	@PostMapping // é usado para enviar dados para um servidor para que ele os processe e os salve ou os crie.
 	public ResponseEntity<ClienteDTO> create(@RequestBody ClienteDTO objDTO) {
 		/*
@@ -70,6 +72,7 @@ public class ClienteResource {
 
 	}
 	
+	@PreAuthorize("hasAnyRole('CLIENTE')")
 	@PutMapping(value = "/{id}") 
 	public ResponseEntity<ClienteDTO> update(@PathVariable Integer id, @Valid @RequestBody ClienteDTO objDto) {
 
@@ -79,6 +82,7 @@ public class ClienteResource {
 
 	}
 	
+	@PreAuthorize("hasAnyRole('CLIENTE')")
 	@DeleteMapping(value = "/{id}") // estou informando que estou recebendo uma variável de path
 	public ResponseEntity<ClienteDTO> delete(@PathVariable Integer id) {
 

@@ -55,7 +55,7 @@ public class TecnicoService {
 	}
 	
 	public Tecnico update(Integer id, @Valid TecnicoDTO objDto) {
-		objDto.setId(null);
+		objDto.setId(id);
 		objDto.setSenha(encoder.encode(objDto.getSenha()));
 		Tecnico oldObj = findById(id);
 		validaPorCpfEEmail(objDto);

@@ -54,7 +54,7 @@ public class ClienteService {
 	}
 	
 	public Cliente update(Integer id, @Valid ClienteDTO objDto) {
-		objDto.setId(null);
+		objDto.setId(id);
 		objDto.setSenha(encoder.encode(objDto.getSenha()));
 		Cliente oldObj = findById(id);
 		validaPorCpfEEmail(objDto);
