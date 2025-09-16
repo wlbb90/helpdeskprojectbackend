@@ -12,186 +12,153 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.wagner.helpdesk.domain.Cliente;
 import com.wagner.helpdesk.domain.enums.Perfil;
 
-
+/**
+ * Data Transfer Object (DTO) para representar os dados de um Cliente.
+ *
+ * <p>
+ * Esta classe é usada para transferir dados do cliente entre a camada de
+ * apresentação (API/REST) e a camada de persistência/serviço do sistema.
+ * Ela contém informações básicas do cliente e permite o controle dos perfis de
+ * acesso.
+ * </p>
+ *
+ * <p>
+ * Autor: Wagner Braga
+ * </p>
+ */
 public class ClienteDTO implements Serializable {
-	
-	/** The Constant serialVersionUID. */
-	private static final long serialVersionUID = 1L;
 
-	/** The id. */
-	protected Integer id;
-	
-	/** The nome. */
-	@NotNull(message = "Campo NOME é requerido")
-	protected String nome;
-	
-	/** The cpf. */
-	@NotNull(message = "Campo CPF é requerido")
-	protected String cpf;
-	
-	/** The email. */
-	@NotNull(message = "Campo EMAIL é requerido")
-	protected String email;
-	
-	/** The senha. */
-	@NotNull(message = "Campo SENHA é requerido")
-	protected String senha;
-	
-	/** The perfis. */
-	protected Set<Integer> perfis = new HashSet<>();
+    /** Serial version UID para Serializable. */
+    private static final long serialVersionUID = 1L;
 
-	/** The data criacao. */
-	@JsonFormat(pattern = "dd/MM/yyyy")
-	protected LocalDate dataCriacao = LocalDate.now();
+    /** Identificador único do cliente. */
+    protected Integer id;
 
-	/**
-	 * Instantiates a new cliente DTO.
-	 */
-	public ClienteDTO() {
-		super();
-		addPerfil(Perfil.CLIENTE);
-	}
+    /** Nome do cliente. */
+    @NotNull(message = "Campo NOME é requerido")
+    protected String nome;
 
-	/**
-	 * Instantiates a new cliente DTO.
-	 *
-	 * @param obj the obj
-	 */
-	public ClienteDTO(Cliente obj) {
-		super();
-		this.id = obj.getId();
-		this.nome = obj.getNome();
-		this.cpf = obj.getCpf();
-		this.email = obj.getEmail();
-		this.senha = obj.getSenha();
-		this.perfis = obj.getPerfis().stream().map(x -> x.getCodigo()).collect(Collectors.toSet());
-		this.dataCriacao = obj.getDataCriacao();
-		addPerfil(Perfil.CLIENTE);
-	}
+    /** CPF do cliente. */
+    @NotNull(message = "Campo CPF é requerido")
+    protected String cpf;
 
-	/**
-	 * Gets the id.
-	 *
-	 * @return the id
-	 */
-	public Integer getId() {
-		return id;
-	}
+    /** Email do cliente. */
+    @NotNull(message = "Campo EMAIL é requerido")
+    protected String email;
 
-	/**
-	 * Sets the id.
-	 *
-	 * @param id the new id
-	 */
-	public void setId(Integer id) {
-		this.id = id;
-	}
+    /** Senha do cliente. */
+    @NotNull(message = "Campo SENHA é requerido")
+    protected String senha;
 
-	/**
-	 * Gets the nome.
-	 *
-	 * @return the nome
-	 */
-	public String getNome() {
-		return nome;
-	}
+    /** Perfis de acesso do cliente, armazenados como códigos de enum. */
+    protected Set<Integer> perfis = new HashSet<>();
 
-	/**
-	 * Sets the nome.
-	 *
-	 * @param nome the new nome
-	 */
-	public void setNome(String nome) {
-		this.nome = nome;
-	}
+    /** Data de criação do registro do cliente. */
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    protected LocalDate dataCriacao = LocalDate.now();
 
-	/**
-	 * Gets the cpf.
-	 *
-	 * @return the cpf
-	 */
-	public String getCpf() {
-		return cpf;
-	}
+    /**
+     * Construtor padrão.
+     *
+     * <p>
+     * Inicializa o perfil padrão como CLIENTE.
+     * </p>
+     */
+    public ClienteDTO() {
+        super();
+        addPerfil(Perfil.CLIENTE);
+    }
 
-	/**
-	 * Sets the cpf.
-	 *
-	 * @param cpf the new cpf
-	 */
-	public void setCpf(String cpf) {
-		this.cpf = cpf;
-	}
+    /**
+     * Construtor que recebe um objeto {@link Cliente} e cria um DTO correspondente.
+     *
+     * @param obj o objeto Cliente a ser convertido em DTO
+     */
+    public ClienteDTO(Cliente obj) {
+        super();
+        this.id = obj.getId();
+        this.nome = obj.getNome();
+        this.cpf = obj.getCpf();
+        this.email = obj.getEmail();
+        this.senha = obj.getSenha();
+        this.perfis = obj.getPerfis().stream().map(x -> x.getCodigo()).collect(Collectors.toSet());
+        this.dataCriacao = obj.getDataCriacao();
+        addPerfil(Perfil.CLIENTE);
+    }
 
-	/**
-	 * Gets the email.
-	 *
-	 * @return the email
-	 */
-	public String getEmail() {
-		return email;
-	}
+    /** @return o id do cliente */
+    public Integer getId() {
+        return id;
+    }
 
-	/**
-	 * Sets the email.
-	 *
-	 * @param email the new email
-	 */
-	public void setEmail(String email) {
-		this.email = email;
-	}
+    /** @param id define o id do cliente */
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-	/**
-	 * Gets the senha.
-	 *
-	 * @return the senha
-	 */
-	public String getSenha() {
-		return senha;
-	}
+    /** @return o nome do cliente */
+    public String getNome() {
+        return nome;
+    }
 
-	/**
-	 * Sets the senha.
-	 *
-	 * @param senha the new senha
-	 */
-	public void setSenha(String senha) {
-		this.senha = senha;
-	}
+    /** @param nome define o nome do cliente */
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
 
-	/**
-	 * Gets the perfis.
-	 *
-	 * @return the perfis
-	 */
-	public Set<Perfil> getPerfis() {
-		return perfis.stream().map(x -> Perfil.toEnum(x)).collect(Collectors.toSet()); // feito desta forma para retornaro perfil ao invés do código
-	}
+    /** @return o CPF do cliente */
+    public String getCpf() {
+        return cpf;
+    }
 
-	/**
-	 * Adds the perfil.
-	 *
-	 * @param perfil the perfil
-	 */
-	public void addPerfil(Perfil perfil) {
-		this.perfis.add(perfil.getCodigo());
-	}
+    /** @param cpf define o CPF do cliente */
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
+    }
 
-	/**
-	 * Gets the data criacao.
-	 *
-	 * @return the data criacao
-	 */
-	public LocalDate getDataCriacao() {
-		return dataCriacao;
-	}
+    /** @return o email do cliente */
+    public String getEmail() {
+        return email;
+    }
 
-	/**
-	 * Sets the data criacao.
-	 *
-	 * @param dataCriacao the new data criacao
-	 */
-	public void setDataCriacao(LocalDate dataCriacao) {
-		this.dataCriacao = dataCriacao;
-	}
+    /** @param email define o email do cliente */
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    /** @return a senha do cliente */
+    public String getSenha() {
+        return senha;
+    }
+
+    /** @param senha define a senha do cliente */
+    public void setSenha(String senha) {
+        this.senha = senha;
+    }
+
+    /** 
+     * @return os perfis do cliente como enum {@link Perfil} 
+     */
+    public Set<Perfil> getPerfis() {
+        return perfis.stream().map(x -> Perfil.toEnum(x)).collect(Collectors.toSet());
+    }
+
+    /** 
+     * Adiciona um perfil ao cliente.
+     * 
+     * @param perfil perfil a ser adicionado
+     */
+    public void addPerfil(Perfil perfil) {
+        this.perfis.add(perfil.getCodigo());
+    }
+
+    /** @return a data de criação do registro */
+    public LocalDate getDataCriacao() {
+        return dataCriacao;
+    }
+
+    /** @param dataCriacao define a data de criação do registro */
+    public void setDataCriacao(LocalDate dataCriacao) {
+        this.dataCriacao = dataCriacao;
+    }
 }

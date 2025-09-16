@@ -8,141 +8,205 @@ import javax.validation.constraints.NotNull;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.wagner.helpdesk.domain.Chamado;
 
+/**
+ * Data Transfer Object (DTO) para representar os dados de um Chamado.
+ *
+ * <p>
+ * Esta classe é utilizada para transferir informações de Chamados entre a camada
+ * de apresentação (API/REST) e a camada de serviço/persistência do sistema.
+ * Inclui informações básicas sobre o chamado, seu técnico e cliente associados,
+ * priorizando a exibição de IDs e nomes ao invés de objetos completos.
+ * </p>
+ *
+ * <p>
+ * Autor: Wagner Braga
+ * </p>
+ */
 public class ChamadoDTO implements Serializable {
-	private static final long serialVersionUID = 1L;
 
-	private Integer id;
-	@JsonFormat(pattern = "dd/MM/yyyy")
-	private LocalDate dataAbertura = LocalDate.now();
-	@JsonFormat(pattern = "dd/MM/yyyy")
-	private LocalDate dataFechamento;
-	@NotNull(message = "O campo PRIORIDADE é requerido")
-	private Integer prioridade;
-	@NotNull(message = "O campo STATUS é requerido")
-	private Integer status;
-	@NotNull(message = "O campo TÍTULO é requerido")
-	private String titulo;
-	@NotNull(message = "O campo OBSERVAÇÕES é requerido")
-	private String observacoes;
-	@NotNull(message = "O campo TÉCNICO é requerido")
-	private Integer tecnico;
-	@NotNull(message = "O campo CLIENTE é requerido")
-	private Integer cliente;
-	private String nomeTecnico;
-	private String nomeCliente;
+    /** Serial version UID para Serializable. */
+    private static final long serialVersionUID = 1L;
 
-	public ChamadoDTO() {
-		super();
-	}
+    /** Identificador único do chamado. */
+    private Integer id;
 
-	/**
-	 * Instantiates a new chamado DTO.
-	 *
-	 * @param obj the obj
-	 */
-	public ChamadoDTO(Chamado obj) {
-		this.id = obj.getId();
-		this.dataAbertura = obj.getDataAbertura();
-		this.dataFechamento = obj.getDataFechamento();
-		this.prioridade = obj.getPrioridade().getCodigo();
-		this.status = obj.getStatus().getCodigo();
-		this.titulo = obj.getTitulo();
-		this.observacoes = obj.getObservacoes();
-		
-		/*No DTO Posso definir as informações que vou mostrar,
-		 * logo ao invés de mostrar o objeto Técnico e o objeto Cliente,
-		 * vou mostrar seus respectivos ids e nomes*/
-		this.tecnico = obj.getTecnico().getId();
-		this.cliente = obj.getCliente().getId();
-		this.nomeCliente = obj.getCliente().getNome();
-		this.nomeTecnico = obj.getTecnico().getNome();
-	}
+    /** Data de abertura do chamado. */
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    private LocalDate dataAbertura = LocalDate.now();
 
-	public Integer getId() {
-		return id;
-	}
+    /** Data de fechamento do chamado. */
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    private LocalDate dataFechamento;
 
-	public void setId(Integer id) {
-		this.id = id;
-	}
+    /** Código da prioridade do chamado. */
+    @NotNull(message = "O campo PRIORIDADE é requerido")
+    private Integer prioridade;
 
-	public LocalDate getDataAbertura() {
-		return dataAbertura;
-	}
+    /** Código do status do chamado. */
+    @NotNull(message = "O campo STATUS é requerido")
+    private Integer status;
 
-	public void setDataAbertura(LocalDate dataAbertura) {
-		this.dataAbertura = dataAbertura;
-	}
+    /** Título do chamado. */
+    @NotNull(message = "O campo TÍTULO é requerido")
+    private String titulo;
 
-	public LocalDate getDataFechamento() {
-		return dataFechamento;
-	}
+    /** Observações do chamado. */
+    @NotNull(message = "O campo OBSERVAÇÕES é requerido")
+    private String observacoes;
 
-	public void setDataFechamento(LocalDate dataFechamento) {
-		this.dataFechamento = dataFechamento;
-	}
+    /** ID do técnico responsável pelo chamado. */
+    @NotNull(message = "O campo TÉCNICO é requerido")
+    private Integer tecnico;
 
-	public Integer getPrioridade() {
-		return prioridade;
-	}
+    /** ID do cliente que abriu o chamado. */
+    @NotNull(message = "O campo CLIENTE é requerido")
+    private Integer cliente;
 
-	public void setPrioridade(Integer prioridade) {
-		this.prioridade = prioridade;
-	}
+    /** Nome do técnico responsável. */
+    private String nomeTecnico;
 
-	public Integer getStatus() {
-		return status;
-	}
+    /** Nome do cliente que abriu o chamado. */
+    private String nomeCliente;
 
-	public void setStatus(Integer status) {
-		this.status = status;
-	}
+    /** Construtor padrão. */
+    public ChamadoDTO() {
+        super();
+    }
 
-	public String getTitulo() {
-		return titulo;
-	}
+    /**
+     * Construtor que recebe um objeto {@link Chamado} e cria um DTO correspondente.
+     *
+     * <p>
+     * Ao invés de incluir os objetos completos de Técnico e Cliente, o DTO inclui
+     * apenas seus IDs e nomes para evitar sobrecarga de dados e problemas de
+     * serialização.
+     * </p>
+     *
+     * @param obj o objeto Chamado a ser convertido em DTO
+     */
+    public ChamadoDTO(Chamado obj) {
+        this.id = obj.getId();
+        this.dataAbertura = obj.getDataAbertura();
+        this.dataFechamento = obj.getDataFechamento();
+        this.prioridade = obj.getPrioridade().getCodigo();
+        this.status = obj.getStatus().getCodigo();
+        this.titulo = obj.getTitulo();
+        this.observacoes = obj.getObservacoes();
 
-	public void setTitulo(String titulo) {
-		this.titulo = titulo;
-	}
+        // IDs e nomes para exibição simplificada
+        this.tecnico = obj.getTecnico().getId();
+        this.cliente = obj.getCliente().getId();
+        this.nomeCliente = obj.getCliente().getNome();
+        this.nomeTecnico = obj.getTecnico().getNome();
+    }
 
-	public String getObservacoes() {
-		return observacoes;
-	}
+    /** @return o id do chamado */
+    public Integer getId() {
+        return id;
+    }
 
-	public void setObservacoes(String observacoes) {
-		this.observacoes = observacoes;
-	}
+    /** @param id define o id do chamado */
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-	public Integer getTecnico() {
-		return tecnico;
-	}
+    /** @return a data de abertura do chamado */
+    public LocalDate getDataAbertura() {
+        return dataAbertura;
+    }
 
-	public void setTecnico(Integer tecnico) {
-		this.tecnico = tecnico;
-	}
+    /** @param dataAbertura define a data de abertura do chamado */
+    public void setDataAbertura(LocalDate dataAbertura) {
+        this.dataAbertura = dataAbertura;
+    }
 
-	public Integer getCliente() {
-		return cliente;
-	}
+    /** @return a data de fechamento do chamado */
+    public LocalDate getDataFechamento() {
+        return dataFechamento;
+    }
 
-	public void setCliente(Integer cliente) {
-		this.cliente = cliente;
-	}
+    /** @param dataFechamento define a data de fechamento do chamado */
+    public void setDataFechamento(LocalDate dataFechamento) {
+        this.dataFechamento = dataFechamento;
+    }
 
-	public String getNomeTecnico() {
-		return nomeTecnico;
-	}
+    /** @return o código da prioridade do chamado */
+    public Integer getPrioridade() {
+        return prioridade;
+    }
 
-	public void setNomeTecnico(String nomeTecnico) {
-		this.nomeTecnico = nomeTecnico;
-	}
+    /** @param prioridade define a prioridade do chamado */
+    public void setPrioridade(Integer prioridade) {
+        this.prioridade = prioridade;
+    }
 
-	public String getNomeCliente() {
-		return nomeCliente;
-	}
+    /** @return o código do status do chamado */
+    public Integer getStatus() {
+        return status;
+    }
 
-	public void setNomeCliente(String nomeCliente) {
-		this.nomeCliente = nomeCliente;
-	}
+    /** @param status define o status do chamado */
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    /** @return o título do chamado */
+    public String getTitulo() {
+        return titulo;
+    }
+
+    /** @param titulo define o título do chamado */
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    /** @return as observações do chamado */
+    public String getObservacoes() {
+        return observacoes;
+    }
+
+    /** @param observacoes define as observações do chamado */
+    public void setObservacoes(String observacoes) {
+        this.observacoes = observacoes;
+    }
+
+    /** @return o ID do técnico responsável */
+    public Integer getTecnico() {
+        return tecnico;
+    }
+
+    /** @param tecnico define o ID do técnico responsável */
+    public void setTecnico(Integer tecnico) {
+        this.tecnico = tecnico;
+    }
+
+    /** @return o ID do cliente que abriu o chamado */
+    public Integer getCliente() {
+        return cliente;
+    }
+
+    /** @param cliente define o ID do cliente que abriu o chamado */
+    public void setCliente(Integer cliente) {
+        this.cliente = cliente;
+    }
+
+    /** @return o nome do técnico responsável */
+    public String getNomeTecnico() {
+        return nomeTecnico;
+    }
+
+    /** @param nomeTecnico define o nome do técnico responsável */
+    public void setNomeTecnico(String nomeTecnico) {
+        this.nomeTecnico = nomeTecnico;
+    }
+
+    /** @return o nome do cliente que abriu o chamado */
+    public String getNomeCliente() {
+        return nomeCliente;
+    }
+
+    /** @param nomeCliente define o nome do cliente que abriu o chamado */
+    public void setNomeCliente(String nomeCliente) {
+        this.nomeCliente = nomeCliente;
+    }
 }

@@ -23,74 +23,113 @@ import com.wagner.helpdesk.domain.Cliente;
 import com.wagner.helpdesk.domain.dtos.ClienteDTO;
 import com.wagner.helpdesk.service.ClienteService;
 
-@RestController //indica que a classe é um controlador rest
-@RequestMapping(value = "/clientes") // indica que esta classe é um endpont e já indica o seu caminho de acesso na URL, ex: 'localhost:8080/clientes'
+/**
+ * Controlador REST responsável pelas operações de CRUD para {@link Cliente}.
+ *
+ * <p>Todos os endpoints são expostos a partir do caminho base <b>/clientes</b>.
+ * Os métodos convertem entidades em {@link ClienteDTO} para garantir que apenas
+ * os dados necessários sejam enviados ao cliente da API.</p>
+ *
+ * <p>Alguns endpoints exigem que o usuário tenha o papel <b>CLIENTE</b>, 
+ * conforme indicado nas anotações {@link PreAuthorize}.</p>
+ */
+@RestController // Indica que esta classe lida com requisições REST e retorna JSON por padrão.
+@RequestMapping(value = "/clientes") // Define o caminho base: ex.: http://localhost:8080/clientes
 public class ClienteResource {
 
-	@Autowired
-	private ClienteService service; // considerando que a classe de serviço e os métodos já estão criados.
-	
-	@GetMapping(value = "/{id}") //estou informando que estou recebendo uma variável de path
-	public ResponseEntity<ClienteDTO> findById(@PathVariable Integer id){
-		
-		Cliente obj = service.findById(id);
-		
-		return ResponseEntity.ok().body(new ClienteDTO(obj));
-		
-	}
-	
-	@GetMapping //aqui não passo value, pois estou dizendo que quando houver uma requisição para /Clientes sem mais nada no path deve vir uma lista com todos os Clientes
-	public ResponseEntity<List<ClienteDTO>> findAll(){
-		
-		List<Cliente> list = service.findAll();
-		
-		List<ClienteDTO> listDTO = list.stream().map(obj -> new ClienteDTO(obj)).collect(Collectors.toList());
-		
-		return ResponseEntity.ok().body(listDTO);
-		
-	}
-	
-	@PreAuthorize("hasAnyRole('CLIENTE')")
-	@PostMapping // é usado para enviar dados para um servidor para que ele os processe e os salve ou os crie.
-	public ResponseEntity<ClienteDTO> create(@RequestBody ClienteDTO objDTO) {
-		/*
-		 * A anotação @RequestBody faz com que o Spring pegue os dados do corpo da
-		 * requisição e os converta automaticamente em um objeto Java.
-		 */
+    /** Serviço que contém a lógica de negócios e acesso a dados de Cliente. */
+    @Autowired
+    private ClienteService service;
 
-		Cliente newObj = service.create(objDTO);
+    /**
+     * Busca um cliente pelo identificador único.
+     *
+     * @param id ID do cliente (extraído do caminho da URL).
+     * @return {@link ResponseEntity} contendo um {@link ClienteDTO} com os dados do cliente
+     *         ou status 404 caso não seja encontrado.
+     */
+    @GetMapping(value = "/{id}") // GET /clientes/{id}
+    public ResponseEntity<ClienteDTO> findById(@PathVariable Integer id) {
+        Cliente obj = service.findById(id);
+        return ResponseEntity.ok().body(new ClienteDTO(obj));
+    }
 
-		/*
-		 * O propósito dessa linha é criar a URL para o novo recurso que acabou de ser
-		 * criado e devolvê-la na resposta HTTP. Em APIs REST, é uma boa prática
-		 * retornar o status 201 Created e incluir o cabeçalho Location com a URI do
-		 * recurso recém-criado.
-		 */
-		URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(newObj.getId()).toUri();
+    /**
+     * Retorna todos os clientes cadastrados.
+     *
+     * @return {@link ResponseEntity} contendo uma lista de {@link ClienteDTO}.
+     */
+    @GetMapping // GET /clientes
+    public ResponseEntity<List<ClienteDTO>> findAll() {
+        List<Cliente> list = service.findAll();
 
-		return ResponseEntity.created(uri).build();
+        // Converte a lista de entidades em lista de DTOs para evitar expor a entidade completa
+        List<ClienteDTO> listDTO = list.stream()
+                                       .map(obj -> new ClienteDTO(obj))
+                                       .collect(Collectors.toList());
 
-	}
-	
-	@PreAuthorize("hasAnyRole('CLIENTE')")
-	@PutMapping(value = "/{id}") 
-	public ResponseEntity<ClienteDTO> update(@PathVariable Integer id, @Valid @RequestBody ClienteDTO objDto) {
+        return ResponseEntity.ok().body(listDTO);
+    }
 
-		Cliente obj = service.update(id, objDto);
+    /**
+     * Cria um novo cliente.
+     *
+     * <p>Somente usuários com papel CLIENTE podem acessar este endpoint.</p>
+     *
+     * @param objDTO Dados do cliente enviados no corpo da requisição (JSON).
+     * @return {@link ResponseEntity} com status 201 Created e cabeçalho Location
+     *         apontando para a URI do recurso recém-criado.
+     */
+    @PreAuthorize("hasAnyRole('CLIENTE')")
+    @PostMapping // POST /clientes
+    public ResponseEntity<ClienteDTO> create(@RequestBody ClienteDTO objDTO) {
+        /*
+         * @RequestBody converte automaticamente o JSON recebido em um objeto ClienteDTO.
+         */
+        Cliente newObj = service.create(objDTO);
 
-		return ResponseEntity.ok().body(new ClienteDTO(obj));
+        /*
+         * Cria a URI do recurso criado: /clientes/{idGerado}
+         * Boa prática REST: devolver 201 Created + Location no cabeçalho.
+         */
+        URI uri = ServletUriComponentsBuilder.fromCurrentRequest()
+                                             .path("/{id}")
+                                             .buildAndExpand(newObj.getId())
+                                             .toUri();
 
-	}
-	
-	@PreAuthorize("hasAnyRole('CLIENTE')")
-	@DeleteMapping(value = "/{id}") // estou informando que estou recebendo uma variável de path
-	public ResponseEntity<ClienteDTO> delete(@PathVariable Integer id) {
+        return ResponseEntity.created(uri).build();
+    }
 
-		service.delete(id);
+    /**
+     * Atualiza os dados de um cliente existente.
+     *
+     * <p>Somente usuários com papel CLIENTE podem acessar este endpoint.</p>
+     *
+     * @param id     Identificador do cliente a ser atualizado (URL).
+     * @param objDto Dados atualizados do cliente.
+     * @return {@link ResponseEntity} contendo o {@link ClienteDTO} com os novos dados.
+     */
+    @PreAuthorize("hasAnyRole('CLIENTE')")
+    @PutMapping(value = "/{id}") // PUT /clientes/{id}
+    public ResponseEntity<ClienteDTO> update(@PathVariable Integer id,
+                                             @Valid @RequestBody ClienteDTO objDto) {
+        Cliente obj = service.update(id, objDto);
+        return ResponseEntity.ok().body(new ClienteDTO(obj));
+    }
 
-		return ResponseEntity.noContent().build();
+    /**
+     * Exclui um cliente com base no identificador informado.
+     *
+     * <p>Somente usuários com papel CLIENTE podem acessar este endpoint.</p>
+     *
+     * @param id Identificador do cliente a ser removido.
+     * @return {@link ResponseEntity} com status 204 No Content se a exclusão for bem-sucedida.
+     */
+    @PreAuthorize("hasAnyRole('CLIENTE')")
+    @DeleteMapping(value = "/{id}") // DELETE /clientes/{id}
+    public ResponseEntity<ClienteDTO> delete(@PathVariable Integer id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 
-	}
-	
-	
 }

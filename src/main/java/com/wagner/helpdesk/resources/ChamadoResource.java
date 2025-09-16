@@ -20,78 +20,124 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.wagner.helpdesk.domain.Chamado;
-import com.wagner.helpdesk.domain.Chamado;
-import com.wagner.helpdesk.domain.dtos.ChamadoDTO;
 import com.wagner.helpdesk.domain.dtos.ChamadoDTO;
 import com.wagner.helpdesk.service.ChamadoService;
 
-@RestController //indica que a classe é um controlador rest
-@RequestMapping(value = "/chamados") // indica que esta classe é um endpont e já indica o seu caminho de acesso na URL, ex: 'localhost:8080/Chamados'
+/**
+ * Controlador REST responsável por gerenciar os recursos de {@link Chamado}.
+ * 
+ * <p>Esta classe expõe endpoints HTTP para criar, buscar, atualizar e excluir
+ * chamados. Ela utiliza o serviço {@link ChamadoService} para a lógica de
+ * negócios e conversão de entidades para DTOs.</p>
+ *
+ * <p>Todos os endpoints estão mapeados sob o caminho base <b>/chamados</b>.</p>
+ */
+@RestController // Define que esta classe é um controlador REST, retornando dados em JSON.
+@RequestMapping(value = "/chamados") // Define a raiz do endpoint: ex.: http://localhost:8080/chamados
 public class ChamadoResource {
 
-	@Autowired
-	private ChamadoService service; // considerando que a classe de serviço e os métodos já estão criados.
-	
-	@GetMapping(value = "/{id}") //estou informando que estou recebendo uma variável de path
-	public ResponseEntity<ChamadoDTO> findById(@PathVariable Integer id){
-		
-		Chamado obj = service.findById(id);
-		
-		return ResponseEntity.ok().body(new ChamadoDTO(obj));
-		
-	}
-	
-	@GetMapping //aqui não passo value, pois estou dizendo que quando houver uma requisição para /Chamados sem mais nada no path deve vir uma lista com todos os Chamados
-	public ResponseEntity<List<ChamadoDTO>> findAll(){
-		
-		List<Chamado> list = service.findAll();
-		
-		List<ChamadoDTO> listDTO = list.stream().map(obj -> new ChamadoDTO(obj)).collect(Collectors.toList());
-		
-		return ResponseEntity.ok().body(listDTO);
-		
-	}
-	
-	@PreAuthorize("hasAnyRole('ADMIN', 'CLIENTE')")
-	@PostMapping // é usado para enviar dados para um servidor para que ele os processe e os salve ou os crie.
-	public ResponseEntity<ChamadoDTO> create(@RequestBody @Valid ChamadoDTO objDTO) {
-		/*
-		 * A anotação @RequestBody faz com que o Spring pegue os dados do corpo da
-		 * requisição e os converta automaticamente em um objeto Java.
-		 */
+    /** Serviço responsável pela lógica de negócios e acesso a dados de Chamados. */
+    @Autowired
+    private ChamadoService service;
 
-		Chamado newObj = service.create(objDTO);
+    /**
+     * Busca um chamado específico pelo seu identificador.
+     *
+     * @param id Identificador único do chamado (obtido da URL).
+     * @return {@link ResponseEntity} contendo um {@link ChamadoDTO} do chamado encontrado
+     *         ou um erro 404 caso não exista.
+     */
+    @GetMapping(value = "/{id}") // Mapeia requisições GET com um ID no caminho, ex.: /chamados/1
+    public ResponseEntity<ChamadoDTO> findById(@PathVariable Integer id) {
+        // Busca a entidade Chamado pelo ID
+        Chamado obj = service.findById(id);
 
-		/*
-		 * O propósito dessa linha é criar a URL para o novo recurso que acabou de ser
-		 * criado e devolvê-la na resposta HTTP. Em APIs REST, é uma boa prática
-		 * retornar o status 201 Created e incluir o cabeçalho Location com a URI do
-		 * recurso recém-criado.
-		 */
-		URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(newObj.getId()).toUri();
+        // Converte para DTO e retorna 200 OK
+        return ResponseEntity.ok().body(new ChamadoDTO(obj));
+    }
 
-		return ResponseEntity.created(uri).build();
+    /**
+     * Retorna uma lista com todos os chamados cadastrados.
+     *
+     * @return {@link ResponseEntity} contendo uma lista de {@link ChamadoDTO}.
+     */
+    @GetMapping // GET em /chamados sem parâmetros retorna todos os registros
+    public ResponseEntity<List<ChamadoDTO>> findAll() {
+        // Obtém todas as entidades Chamado
+        List<Chamado> list = service.findAll();
 
-	}
-	
-	@PreAuthorize("hasAnyRole('ADMIN', 'CLIENTE')")
-	@PutMapping(value = "/{id}") 
-	public ResponseEntity<ChamadoDTO> update(@PathVariable Integer id, @Valid @RequestBody ChamadoDTO objDto) {
+        // Converte cada Chamado em ChamadoDTO
+        List<ChamadoDTO> listDTO =
+            list.stream().map(obj -> new ChamadoDTO(obj)).collect(Collectors.toList());
 
-		Chamado obj = service.update(id, objDto);
+        // Retorna a lista com status 200 OK
+        return ResponseEntity.ok().body(listDTO);
+    }
 
-		return ResponseEntity.ok().body(new ChamadoDTO(obj));
+    /**
+     * Cria um novo chamado.
+     *
+     * <p>Somente usuários com papéis ADMIN ou CLIENTE podem acessar.</p>
+     *
+     * @param objDTO Dados do chamado enviados no corpo da requisição em JSON.
+     * @return {@link ResponseEntity} com código 201 Created e cabeçalho Location
+     *         apontando para a URI do recurso criado.
+     */
+    @PreAuthorize("hasAnyRole('ADMIN', 'CLIENTE')") // Permite apenas usuários com ROLE_ADMIN ou ROLE_CLIENTE
+    @PostMapping // Recebe requisições POST em /chamados
+    public ResponseEntity<ChamadoDTO> create(@RequestBody @Valid ChamadoDTO objDTO) {
+        /*
+         * @RequestBody: indica que os dados JSON do corpo da requisição
+         * serão convertidos automaticamente em um objeto ChamadoDTO.
+         * @Valid: aciona a validação Bean Validation (javax.validation).
+         */
+        Chamado newObj = service.create(objDTO);
 
-	}
-	
-	@PreAuthorize("hasAnyRole('ADMIN', 'CLIENTE')")
-	@DeleteMapping(value = "/{id}") // estou informando que estou recebendo uma variável de path
-	public ResponseEntity<ChamadoDTO> delete(@PathVariable Integer id) {
+        /*
+         * Cria a URI para o novo recurso, seguindo a boa prática REST de
+         * retornar no cabeçalho Location a URL do recurso recém-criado.
+         */
+        URI uri = ServletUriComponentsBuilder
+                    .fromCurrentRequest()     // pega a URL atual (/chamados)
+                    .path("/{id}")            // acrescenta /{id}
+                    .buildAndExpand(newObj.getId()) // substitui {id} pelo ID real
+                    .toUri();
 
-		service.delete(id);
+        // Retorna 201 Created com o cabeçalho Location apontando para a nova URI
+        return ResponseEntity.created(uri).build();
+    }
 
-		return ResponseEntity.noContent().build();
+    /**
+     * Atualiza os dados de um chamado existente.
+     *
+     * <p>Somente usuários com papéis ADMIN ou CLIENTE podem acessar.</p>
+     *
+     * @param id     Identificador do chamado a ser atualizado.
+     * @param objDto Dados atualizados enviados no corpo da requisição.
+     * @return {@link ResponseEntity} contendo o {@link ChamadoDTO} já atualizado.
+     */
+    @PreAuthorize("hasAnyRole('ADMIN', 'CLIENTE')")
+    @PutMapping(value = "/{id}") // PUT em /chamados/{id} para atualizar o recurso
+    public ResponseEntity<ChamadoDTO> update(@PathVariable Integer id,
+                                             @Valid @RequestBody ChamadoDTO objDto) {
+        Chamado obj = service.update(id, objDto);
+        return ResponseEntity.ok().body(new ChamadoDTO(obj));
+    }
 
-	}
-	
+    /**
+     * Exclui um chamado pelo seu identificador.
+     *
+     * <p>Somente usuários com papéis ADMIN ou CLIENTE podem acessar.</p>
+     *
+     * @param id Identificador do chamado a ser removido.
+     * @return {@link ResponseEntity} com status 204 No Content se a exclusão for bem-sucedida.
+     */
+    @PreAuthorize("hasAnyRole('ADMIN', 'CLIENTE')")
+    @DeleteMapping(value = "/{id}") // DELETE em /chamados/{id}
+    public ResponseEntity<ChamadoDTO> delete(@PathVariable Integer id) {
+        service.delete(id);
+        // Retorna 204 No Content indicando que o recurso foi excluído
+        return ResponseEntity.noContent().build();
+    }
+
 }

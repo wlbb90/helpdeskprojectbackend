@@ -15,315 +15,197 @@ import com.wagner.helpdesk.domain.dtos.ChamadoDTO;
 import com.wagner.helpdesk.domain.enums.Prioridade;
 import com.wagner.helpdesk.domain.enums.Status;
 
-
+/**
+ * Classe {@code Chamado} representa uma solicitação de atendimento no sistema de helpdesk.
+ *
+ * <p>
+ * Contém informações sobre prioridade, status, título, observações, datas de abertura e fechamento,
+ * além de referências ao {@link Tecnico} responsável e ao {@link Cliente} solicitante.
+ * </p>
+ */
 @Entity
-public class Chamado implements Serializable{
+public class Chamado implements Serializable {
 
-	/** The Constant serialVersionUID. */
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	/** The id. */
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Integer id;
-	
-	/** The data abertura. */
-	@JsonFormat(pattern = "dd/MM/yyyy")
-	private LocalDate dataAbertura = LocalDate.now();
-	
-	/** The data fechamento. */
-	@JsonFormat(pattern = "dd/MM/yyyy")
-	private LocalDate dataFechamento;
-	
-	/** The prioridade. */
-	private Prioridade prioridade;
-	
-	/** The status. */
-	private Status status;
-	
-	/** The titulo. */
-	private String titulo;
-	
-	/** The observacoes. */
-	private String observacoes;
-	
-	/** The tecnico. */
-	@ManyToOne
-	@JoinColumn(name = "tecnico_id")
-	private Tecnico tecnico;
-	
-	/** The cliente. */
-	@ManyToOne
-	@JoinColumn(name = "cliente_id")
-	private Cliente cliente;
-	
-	
-	/**
-	 * Instantiates a new chamado.
-	 */
-	public Chamado() {
-		super();
-	}
+    /** Identificador único do chamado. */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
+    /** Data de abertura do chamado. */
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    private LocalDate dataAbertura = LocalDate.now();
 
-	/**
-	 * Instantiates a new chamado.
-	 *
-	 * @param id the id
-	 * @param prioridade the prioridade
-	 * @param status the status
-	 * @param titulo the titulo
-	 * @param observacoes the observacoes
-	 * @param tecnico the tecnico
-	 * @param cliente the cliente
-	 */
-	public Chamado(Integer id, Prioridade prioridade, Status status,
-			String titulo, String observacoes, Tecnico tecnico, Cliente cliente) {
-		super();
-		this.id = id;
+    /** Data de fechamento do chamado. */
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    private LocalDate dataFechamento;
 
-		this.prioridade = prioridade;
-		this.status = status;
-		this.titulo = titulo;
-		this.observacoes = observacoes;
-		this.tecnico = tecnico;
-		this.cliente = cliente;
-	}
-	
-	
-	/*
-	 * Construtor utilizado para converter o ObjetoDTO no Objeto
-	 */
-	public Chamado(ChamadoDTO objDTO) {
-		this.id = objDTO.getId();
-		this.dataAbertura = objDTO.getDataAbertura();
-		this.dataFechamento = objDTO.getDataFechamento();
-		this.prioridade = Prioridade.toEnum(objDTO.getPrioridade());
-		this.status = Status.toEnum(objDTO.getStatus());
-		this.titulo = objDTO.getTitulo();
-		this.observacoes = objDTO.getObservacoes();
+    /** Prioridade do chamado. */
+    private Prioridade prioridade;
 
-	}
+    /** Status atual do chamado. */
+    private Status status;
 
+    /** Título do chamado. */
+    private String titulo;
 
-	/**
-	 * Gets the id.
-	 *
-	 * @return the id
-	 */
-	public Integer getId() {
-		return id;
-	}
+    /** Observações adicionais do chamado. */
+    private String observacoes;
 
+    /** Técnico responsável pelo chamado. */
+    @ManyToOne
+    @JoinColumn(name = "tecnico_id")
+    private Tecnico tecnico;
 
-	/**
-	 * Sets the id.
-	 *
-	 * @param id the new id
-	 */
-	public void setId(Integer id) {
-		this.id = id;
-	}
+    /** Cliente solicitante do chamado. */
+    @ManyToOne
+    @JoinColumn(name = "cliente_id")
+    private Cliente cliente;
 
+    /**
+     * Construtor padrão.
+     */
+    public Chamado() {
+        super();
+    }
 
-	/**
-	 * Gets the prioridade.
-	 *
-	 * @return the prioridade
-	 */
-	public Prioridade getPrioridade() {
-		return prioridade;
-	}
+    /**
+     * Construtor com parâmetros.
+     *
+     * @param id          identificador do chamado
+     * @param prioridade  prioridade do chamado
+     * @param status      status atual
+     * @param titulo      título do chamado
+     * @param observacoes observações adicionais
+     * @param tecnico     técnico responsável
+     * @param cliente     cliente solicitante
+     */
+    public Chamado(Integer id, Prioridade prioridade, Status status, String titulo, String observacoes,
+                   Tecnico tecnico, Cliente cliente) {
+        super();
+        this.id = id;
+        this.prioridade = prioridade;
+        this.status = status;
+        this.titulo = titulo;
+        this.observacoes = observacoes;
+        this.tecnico = tecnico;
+        this.cliente = cliente;
+    }
 
+    /**
+     * Construtor que converte um {@link ChamadoDTO} em {@code Chamado}.
+     *
+     * @param objDTO objeto DTO do chamado
+     */
+    public Chamado(ChamadoDTO objDTO) {
+        this.id = objDTO.getId();
+        this.dataAbertura = objDTO.getDataAbertura();
+        this.dataFechamento = objDTO.getDataFechamento();
+        this.prioridade = Prioridade.toEnum(objDTO.getPrioridade());
+        this.status = Status.toEnum(objDTO.getStatus());
+        this.titulo = objDTO.getTitulo();
+        this.observacoes = objDTO.getObservacoes();
+    }
 
-	/**
-	 * Sets the prioridade.
-	 *
-	 * @param prioridade the new prioridade
-	 */
-	public void setPrioridade(Prioridade prioridade) {
-		this.prioridade = prioridade;
-	}
+    // Getters e Setters
 
+    public Integer getId() {
+        return id;
+    }
 
-	/**
-	 * Gets the status.
-	 *
-	 * @return the status
-	 */
-	public Status getStatus() {
-		return status;
-	}
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
+    public Prioridade getPrioridade() {
+        return prioridade;
+    }
 
-	/**
-	 * Sets the status.
-	 *
-	 * @param status the new status
-	 */
-	public void setStatus(Status status) {
-		this.status = status;
-	}
+    public void setPrioridade(Prioridade prioridade) {
+        this.prioridade = prioridade;
+    }
 
+    public Status getStatus() {
+        return status;
+    }
 
-	/**
-	 * Gets the titulo.
-	 *
-	 * @return the titulo
-	 */
-	public String getTitulo() {
-		return titulo;
-	}
+    public void setStatus(Status status) {
+        this.status = status;
+    }
 
+    public String getTitulo() {
+        return titulo;
+    }
 
-	/**
-	 * Sets the titulo.
-	 *
-	 * @param titulo the new titulo
-	 */
-	public void setTitulo(String titulo) {
-		this.titulo = titulo;
-	}
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
 
+    public String getObservacoes() {
+        return observacoes;
+    }
 
-	/**
-	 * Gets the observacoes.
-	 *
-	 * @return the observacoes
-	 */
-	public String getObservacoes() {
-		return observacoes;
-	}
+    public void setObservacoes(String observacoes) {
+        this.observacoes = observacoes;
+    }
 
+    public Tecnico getTecnico() {
+        return tecnico;
+    }
 
-	/**
-	 * Sets the observacoes.
-	 *
-	 * @param observacoes the new observacoes
-	 */
-	public void setObservacoes(String observacoes) {
-		this.observacoes = observacoes;
-	}
+    public void setTecnico(Tecnico tecnico) {
+        this.tecnico = tecnico;
+    }
 
+    public Cliente getCliente() {
+        return cliente;
+    }
 
-	/**
-	 * Gets the tecnico.
-	 *
-	 * @return the tecnico
-	 */
-	public Tecnico getTecnico() {
-		return tecnico;
-	}
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
+    }
 
+    public LocalDate getDataAbertura() {
+        return dataAbertura;
+    }
 
-	/**
-	 * Sets the tecnico.
-	 *
-	 * @param tecnico the new tecnico
-	 */
-	public void setTecnico(Tecnico tecnico) {
-		this.tecnico = tecnico;
-	}
+    public void setDataAbertura(LocalDate dataAbertura) {
+        this.dataAbertura = dataAbertura;
+    }
 
+    public LocalDate getDataFechamento() {
+        return dataFechamento;
+    }
 
-	/**
-	 * Gets the cliente.
-	 *
-	 * @return the cliente
-	 */
-	public Cliente getCliente() {
-		return cliente;
-	}
+    public void setDataFechamento(LocalDate dataFechamento) {
+        this.dataFechamento = dataFechamento;
+    }
 
+    // Equals e HashCode baseados em id
 
-	/**
-	 * Sets the cliente.
-	 *
-	 * @param cliente the new cliente
-	 */
-	public void setCliente(Cliente cliente) {
-		this.cliente = cliente;
-	}
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((id == null) ? 0 : id.hashCode());
+        return result;
+    }
 
-
-
-	
-	/**
-	 * Gets the data abertura.
-	 *
-	 * @return the data abertura
-	 */
-	public LocalDate getDataAbertura() {
-		return dataAbertura;
-	}
-
-
-	/**
-	 * Sets the data abertura.
-	 *
-	 * @param dataAbertura the new data abertura
-	 */
-	public void setDataAbertura(LocalDate dataAbertura) {
-		this.dataAbertura = dataAbertura;
-	}
-
-
-	/**
-	 * Gets the data fechamento.
-	 *
-	 * @return the data fechamento
-	 */
-	public LocalDate getDataFechamento() {
-		return dataFechamento;
-	}
-
-
-	/**
-	 * Sets the data fechamento.
-	 *
-	 * @param dataFechamento the new data fechamento
-	 */
-	public void setDataFechamento(LocalDate dataFechamento) {
-		this.dataFechamento = dataFechamento;
-	}
-
-
-	/**
-	 * Hash code.
-	 *
-	 * @return the int
-	 */
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + ((id == null) ? 0 : id.hashCode());
-		return result;
-	}
-
-
-	/**
-	 * Equals.
-	 *
-	 * @param obj the obj
-	 * @return true, if successful
-	 */
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		Chamado other = (Chamado) obj;
-		if (id == null) {
-			if (other.id != null)
-				return false;
-		} else if (!id.equals(other.id))
-			return false;
-		return true;
-	}
-	
-	
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        Chamado other = (Chamado) obj;
+        if (id == null) {
+            if (other.id != null)
+                return false;
+        } else if (!id.equals(other.id))
+            return false;
+        return true;
+    }
 }

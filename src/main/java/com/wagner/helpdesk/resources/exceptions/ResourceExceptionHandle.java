@@ -12,89 +12,105 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import com.wagner.helpdesk.service.exceptions.DataIntegrityViolationException;
 import com.wagner.helpdesk.service.exceptions.ObjectNotFoundException;
 
-@ControllerAdvice /*
-					 * serve para criar um único lugar para capturar e tratar exceções que podem ser
-					 * lançadas por qualquer um dos controladores.
-					 */
+/**
+ * Manipulador global de exceções para a aplicação.
+ *
+ * <p>
+ * Esta classe centraliza o tratamento de exceções lançadas pelos controladores REST,
+ * garantindo respostas consistentes em formato JSON para o cliente.
+ * </p>
+ *
+ * <p>
+ * A anotação {@link ControllerAdvice} permite que os métodos desta classe capturem exceções
+ * de qualquer controlador da aplicação.
+ * </p>
+ */
+@ControllerAdvice
 public class ResourceExceptionHandle {
 
-	@ExceptionHandler(ObjectNotFoundException.class) /*
-														 * Quando esta anotação é combinada com a
-														 * anotação @ControllerAdvice, ela se torna global. Isso
-														 * significa que o método de tratamento de exceções pode
-														 * capturar e lidar com exceções lançadas por qualquer
-														 * controlador na sua aplicação.
-														 */
-	public ResponseEntity<StandardError> objectNotFoundException(ObjectNotFoundException ex,
-			HttpServletRequest request) {
-		/*
-		 * O método objectNotFoundException atua como um manipulador de exceções
-		 * (@ExceptionHandler). Ele é projetado para ser executado sempre que a exceção
-		 * ObjectNotFoundException é lançada em sua aplicação. O método recebe dois
-		 * parâmetros: ex: A exceção ObjectNotFoundException que foi capturada. request:
-		 * O objeto que representa a requisição HTTP original, que é usado para obter a
-		 * URI da requisição.
-		 */
+    /**
+     * Trata exceções do tipo {@link ObjectNotFoundException}.
+     *
+     * <p>
+     * Quando uma entidade não é encontrada (ex.: um ID inexistente), retorna um
+     * {@link StandardError} com status 404.
+     * </p>
+     *
+     * @param ex      exceção capturada
+     * @param request requisição HTTP original
+     * @return {@link ResponseEntity} com status 404 e corpo {@link StandardError}
+     */
+    @ExceptionHandler(ObjectNotFoundException.class)
+    public ResponseEntity<StandardError> objectNotFoundException(ObjectNotFoundException ex,
+            HttpServletRequest request) {
 
-		StandardError error = new StandardError(System.currentTimeMillis(), HttpStatus.NOT_FOUND.value(),
-				"Object Not Found", ex.getMessage(), request.getRequestURI());
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                HttpStatus.NOT_FOUND.value(),
+                "Object Not Found",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
 
-		/*
-		 * StandardError error = new StandardError(...): Aqui, um novo objeto
-		 * StandardError é criado. Esse objeto classe personalizada que criamos para
-		 * padronizar as mensagens de erro da nossa API. Os parâmetros do construtor
-		 * são:
-		 * 
-		 * System.currentTimeMillis(): O timestamp atual, para indicar quando o erro
-		 * ocorreu em milissegundos.
-		 * 
-		 * HttpStatus.NOT_FOUND.value(): O código de status HTTP 404.
-		 * 
-		 * "Object Not Found": Uma mensagem de erro genérica.
-		 * 
-		 * ex.getMessage(): A mensagem específica da exceção que foi lançada.
-		 * 
-		 * request.getRequestURI(): A URI da requisição que gerou o erro.
-		 */
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
 
-		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    /**
+     * Trata exceções do tipo {@link DataIntegrityViolationException}.
+     *
+     * <p>
+     * Quando há violação de integridade de dados (ex.: CPF ou email duplicado),
+     * retorna um {@link StandardError} com status 400.
+     * </p>
+     *
+     * @param ex      exceção capturada
+     * @param request requisição HTTP original
+     * @return {@link ResponseEntity} com status 400 e corpo {@link StandardError}
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<StandardError> dataIntegrityViolationException(DataIntegrityViolationException ex,
+            HttpServletRequest request) {
 
-		/*
-		 * Esta linha constrói e retorna a resposta HTTP.
-		 * ResponseEntity.status(HttpStatus.NOT_FOUND): Define o status da resposta como
-		 * 404 Not Found. .body(error): Coloca o objeto StandardError que acabamos de
-		 * criar no corpo da resposta.
-		 */
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Data Violation",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
 
-	}
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
 
-	@ExceptionHandler(DataIntegrityViolationException.class)
-	public ResponseEntity<StandardError> dataIntegrityViolationException(DataIntegrityViolationException ex,
-			HttpServletRequest request) {
+    /**
+     * Trata exceções do tipo {@link MethodArgumentNotValidException}.
+     *
+     * <p>
+     * Captura erros de validação de campos (anotações {@link javax.validation} em DTOs)
+     * e retorna detalhes sobre cada campo inválido.
+     * </p>
+     *
+     * @param ex      exceção capturada
+     * @param request requisição HTTP original
+     * @return {@link ResponseEntity} com status 400 e corpo {@link ValidationError}
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<StandardError> ValidationErrors(MethodArgumentNotValidException ex,
+            HttpServletRequest request) {
 
-		StandardError error = new StandardError(System.currentTimeMillis(), HttpStatus.BAD_REQUEST.value(),
-				"Data Violation", ex.getMessage(), request.getRequestURI());
+        ValidationError errors = new ValidationError(
+                System.currentTimeMillis(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Fields Validation Error",
+                "Erro na validação dos campos",
+                request.getRequestURI()
+        );
 
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        // Adiciona cada erro de campo à lista de erros detalhados
+        for (FieldError x : ex.getBindingResult().getFieldErrors()) {
+            errors.addErrors(x.getField(), x.getDefaultMessage());
+        }
 
-	}
-	
-	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<StandardError> ValidationErrors(MethodArgumentNotValidException ex,
-			HttpServletRequest request) {
-
-//		ValidationError errors = new ValidationError(System.currentTimeMillis(), HttpStatus.BAD_REQUEST.value(),
-//				"Fields Validation Error", ex.getMessage(), request.getRequestURI());
-		
-		ValidationError errors = new ValidationError(System.currentTimeMillis(), HttpStatus.BAD_REQUEST.value(),
-				"Fields Validation Error", "Erro na validação dos campos", request.getRequestURI());
-
-		for(FieldError x : ex.getBindingResult().getFieldErrors()) {
-			errors.addErrors(x.getField(), x.getDefaultMessage());
-		}
-		
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
-
-	}
-
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+    }
 }

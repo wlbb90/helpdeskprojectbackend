@@ -12,114 +12,158 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.wagner.helpdesk.domain.Tecnico;
 import com.wagner.helpdesk.domain.enums.Perfil;
 
-public class TecnicoDTO implements Serializable{
-	
-	/** The Constant serialVersionUID. */
-	private static final long serialVersionUID = 1L;
-	/** The id. */
-	protected Integer id;
-	
-	/** The nome. */
-	@NotNull(message = "Campo NOME é requerido")
-	protected String nome;
-	
-	/** The cpf. */
-	@NotNull(message = "Campo CPF é requerido")
-	protected String cpf;
-	
-	/** The email. */
-	@NotNull(message = "Campo EMAIL é requerido")
-	protected String email;
-	
-	/** The senha. */
-	@NotNull(message = "Campo SENHA é requerido")
-	protected String senha;
-	
-	/** The perfis. */
-	protected Set<Integer> perfis = new HashSet<>();
-	
-	/** The data criacao. */
-	@JsonFormat(pattern = "dd/MM/yyyy")
-	protected LocalDate dataCriacao = LocalDate.now();
+/**
+ * Data Transfer Object (DTO) para a entidade {@link Tecnico}.
+ *
+ * <p>
+ * Esta classe é usada para transferir dados de técnicos entre a camada de 
+ * apresentação (API/REST) e a camada de serviço, sem expor a entidade completa.
+ * </p>
+ *
+ * <p>
+ * Contém validações básicas para campos obrigatórios e mantém informações como:
+ * ID, nome, CPF, email, senha, perfis e data de criação.
+ * </p>
+ *
+ * <p>
+ * Autor: Wagner Braga
+ * </p>
+ */
+public class TecnicoDTO implements Serializable {
 
-	public TecnicoDTO() {
-		super();
-		addPerfil(Perfil.TECNICO);
-	}
+    /** Serial version UID para Serializable. */
+    private static final long serialVersionUID = 1L;
 
-	public TecnicoDTO(Tecnico objDTO) {
-		super();
-		this.id = objDTO.getId();
-		this.nome = objDTO.getNome();
-		this.cpf = objDTO.getCpf();
-		this.email = objDTO.getEmail();
-		this.senha = objDTO.getSenha();
-		this.perfis = objDTO.getPerfis().stream().map(x -> x.getCodigo()).collect(Collectors.toSet());
-		this.dataCriacao = objDTO.getDataCriacao();
-		addPerfil(Perfil.TECNICO);
-	}
+    /** Identificador do técnico. */
+    protected Integer id;
 
-	public Integer getId() {
-		return id;
-	}
+    /** Nome do técnico. Obrigatório. */
+    @NotNull(message = "Campo NOME é requerido")
+    protected String nome;
 
-	public void setId(Integer id) {
-		this.id = id;
-	}
+    /** CPF do técnico. Obrigatório. */
+    @NotNull(message = "Campo CPF é requerido")
+    protected String cpf;
 
-	public String getNome() {
-		return nome;
-	}
+    /** Email do técnico. Obrigatório. */
+    @NotNull(message = "Campo EMAIL é requerido")
+    protected String email;
 
-	public void setNome(String nome) {
-		this.nome = nome;
-	}
+    /** Senha do técnico. Obrigatório. */
+    @NotNull(message = "Campo SENHA é requerido")
+    protected String senha;
 
-	public String getCpf() {
-		return cpf;
-	}
+    /** Conjunto de perfis do técnico, armazenados como códigos. */
+    protected Set<Integer> perfis = new HashSet<>();
 
-	public void setCpf(String cpf) {
-		this.cpf = cpf;
-	}
+    /** Data de criação do técnico. */
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    protected LocalDate dataCriacao = LocalDate.now();
 
-	public String getEmail() {
-		return email;
-	}
+    /**
+     * Construtor padrão.
+     *
+     * <p>
+     * Inicializa o DTO com o perfil {@link Perfil#TECNICO} por padrão.
+     * </p>
+     */
+    public TecnicoDTO() {
+        super();
+        addPerfil(Perfil.TECNICO);
+    }
 
-	public void setEmail(String email) {
-		this.email = email;
-	}
+    /**
+     * Construtor que converte uma entidade {@link Tecnico} em {@link TecnicoDTO}.
+     *
+     * @param objDTO objeto Técnico a ser convertido
+     */
+    public TecnicoDTO(Tecnico objDTO) {
+        super();
+        this.id = objDTO.getId();
+        this.nome = objDTO.getNome();
+        this.cpf = objDTO.getCpf();
+        this.email = objDTO.getEmail();
+        this.senha = objDTO.getSenha();
+        this.perfis = objDTO.getPerfis().stream().map(x -> x.getCodigo()).collect(Collectors.toSet());
+        this.dataCriacao = objDTO.getDataCriacao();
+        addPerfil(Perfil.TECNICO);
+    }
 
-	public String getSenha() {
-		return senha;
-	}
+    /** @return id do técnico */
+    public Integer getId() {
+        return id;
+    }
 
-	public void setSenha(String senha) {
-		this.senha = senha;
-	}
+    /** @param id novo id do técnico */
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-	public Set<Perfil> getPerfis() {
-		return perfis.stream().map(x -> Perfil.toEnum(x)).collect(Collectors.toSet()); // feito desta forma para retornaro perfil ao invés do código
-	}
+    /** @return nome do técnico */
+    public String getNome() {
+        return nome;
+    }
 
-	/**
-	 * Adds the perfis.
-	 *
-	 * @param perfil the perfil
-	 */
-	public void addPerfil(Perfil perfil) {
-		this.perfis.add(perfil.getCodigo());
-	}
+    /** @param nome novo nome do técnico */
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
 
-	public LocalDate getDataCriacao() {
-		return dataCriacao;
-	}
+    /** @return CPF do técnico */
+    public String getCpf() {
+        return cpf;
+    }
 
-	public void setDataCriacao(LocalDate dataCriacao) {
-		this.dataCriacao = dataCriacao;
-	}
-	
-	
-	
+    /** @param cpf novo CPF do técnico */
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
+    }
+
+    /** @return email do técnico */
+    public String getEmail() {
+        return email;
+    }
+
+    /** @param email novo email do técnico */
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    /** @return senha do técnico */
+    public String getSenha() {
+        return senha;
+    }
+
+    /** @param senha nova senha do técnico */
+    public void setSenha(String senha) {
+        this.senha = senha;
+    }
+
+    /**
+     * Retorna os perfis do técnico como enum {@link Perfil}.
+     *
+     * @return conjunto de perfis
+     */
+    public Set<Perfil> getPerfis() {
+        return perfis.stream().map(x -> Perfil.toEnum(x)).collect(Collectors.toSet());
+    }
+
+    /**
+     * Adiciona um perfil ao técnico.
+     *
+     * @param perfil perfil a ser adicionado
+     */
+    public void addPerfil(Perfil perfil) {
+        this.perfis.add(perfil.getCodigo());
+    }
+
+    /** @return data de criação do técnico */
+    public LocalDate getDataCriacao() {
+        return dataCriacao;
+    }
+
+    /** @param dataCriacao nova data de criação do técnico */
+    public void setDataCriacao(LocalDate dataCriacao) {
+        this.dataCriacao = dataCriacao;
+    }
 }

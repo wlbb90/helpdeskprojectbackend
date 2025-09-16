@@ -22,170 +22,135 @@ import com.wagner.helpdesk.security.JWTAuthorizationFilter;
 import com.wagner.helpdesk.security.JWTUtil;
 
 /**
- * Classe de configuração de segurança da aplicação.
- * 
+ * Classe de configuração central de segurança da aplicação.
+ *
  * <p>
- * Esta classe estende {@link WebSecurityConfigurerAdapter} para configurar
- * autenticação, autorização, CORS e filtros JWT.
+ * Esta classe é responsável por configurar o Spring Security, definindo:
  * </p>
- * 
- * @author Wagner
+ * <ul>
+ *   <li>Quais endpoints são públicos (ex.: console H2 em desenvolvimento).</li>
+ *   <li>Autenticação usando {@link UserDetailsService}.</li>
+ *   <li>Filtros JWT para autenticação e autorização.</li>
+ *   <li>Habilitação de CORS e desabilitação de CSRF para uso de tokens.</li>
+ *   <li>Política de sessão sem estado (STATELESS).</li>
+ * </ul>
+ *
+ * <p>
+ * Anotações:
+ * <ul>
+ *   <li>{@link EnableWebSecurity}: Ativa o módulo Web Security do Spring.</li>
+ *   <li>{@link EnableGlobalMethodSecurity(prePostEnabled = true)}: Permite o uso de anotações
+ *       como {@code @PreAuthorize} nos controllers.</li>
+ * </ul>
+ * </p>
+ *
+ * Autor: Wagner Braga
  */
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(prePostEnabled= true)
+@EnableGlobalMethodSecurity(prePostEnabled = true)
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
-    /**
-     * URLs públicas que não exigem autenticação.
-     * Exemplo: console do H2 para uso em ambiente de desenvolvimento/testes.
-     */
+    /** Endpoints que podem ser acessados sem autenticação (ex.: console do H2). */
     private static final String[] PUBLIC_MATCHES = { "/h2-console/**" };
 
-    /**
-     * Ambiente atual da aplicação (profiles ativos, etc).
-     * Injetado pelo Spring para permitir condicionais (ex.: liberar frame para H2 em profile "test").
-     */
+    /** Ambiente da aplicação (profiles ativos etc.), usado para liberar recursos específicos em dev/test. */
     @Autowired
     private Environment env;
 
-    /**
-     * Utilitário para operações com JWT (gerar/validar tokens).
-     * Injetado pelo Spring.
-     */
+    /** Utilitário para geração e validação de tokens JWT. */
     @Autowired
     private JWTUtil jwtUtil;
 
-    /**
-     * Serviço que fornece os dados do usuário (username, senha, roles).
-     * Usado para autenticação.
-     */
+    /** Serviço que carrega os dados de usuário (username, senha, perfis) para autenticação. */
     @Autowired
     private UserDetailsService userDetailsService;
 
     /**
-     * Configurações de segurança HTTP.
-     * 
+     * Configura as regras de segurança HTTP da aplicação.
+     *
      * <p>
-     * Explicação linha-a-linha (em Javadoc) dentro do método:
+     * Passo a passo:
+     * <ol>
+     *   <li>Se o profile "test" estiver ativo, desabilita cabeçalhos que bloqueiam frames
+     *       (necessário para exibir o console H2).</li>
+     *   <li>Habilita CORS e desabilita CSRF (JWT protege contra falsificação).</li>
+     *   <li>Adiciona filtros de autenticação e autorização JWT.</li>
+     *   <li>Permite acesso irrestrito apenas às rotas em {@code PUBLIC_MATCHES}.</li>
+     *   <li>Define política de sessão como STATELESS (cada requisição traz seu token).</li>
+     * </ol>
      * </p>
-     * 
-     * @param http objeto para configurar as regras HTTP do Spring Security
-     * @throws Exception se ocorrer erro na configuração
+     *
+     * @param http objeto de configuração de segurança HTTP
+     * @throws Exception em caso de erro de configuração
      */
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-        /**
-         * Se o profile "test" estiver ativo, desabilita a proteção de frame
-         * (X-Frame-Options) para permitir o console H2 aparecer em iframe.
-         */
+
+        // Libera frames apenas para o profile de teste (H2 console)
         if (Arrays.asList(env.getActiveProfiles()).contains("test")) {
-            /**
-             * Remove a header que impede que a aplicação seja exibida dentro de frames.
-             * Necessário para o console H2 em modo de desenvolvimento/teste.
-             */
             http.headers().frameOptions().disable();
         }
 
-        /**
-         * Habilita CORS (Cross-Origin Resource Sharing) e desabilita CSRF.
-         * - CORS: permite requisições de origens diferentes (configurado em corsConfigurationSource()).
-         * - CSRF: desabilitado porque a API usa tokens JWT (stateless).
-         */
+        // Habilita CORS e desabilita CSRF, pois JWT já protege contra ataques
         http.cors().and().csrf().disable();
 
-        /**
-         * Adiciona o filtro responsável pela autenticação via JWT.
-         * Esse filtro fará login e retornará o token para o cliente quando as credenciais estiverem corretas.
-         */
+        // Filtro que autentica o usuário e gera token JWT
         http.addFilter(new JWTAuthenticationFilter(authenticationManager(), jwtUtil));
+
+        // Filtro que valida o token JWT das requisições
         http.addFilter(new JWTAuthorizationFilter(authenticationManager(), jwtUtil, userDetailsService));
 
-        /**
-         * Define que as rotas em PUBLIC_MATCHES são permitidas sem autenticação,
-         * e todas as demais requisições exigem autenticação.
-         */
-        http.authorizeRequests().antMatchers(PUBLIC_MATCHES).permitAll().anyRequest().authenticated();
+        // Configura acesso público e exige autenticação nas demais rotas
+        http.authorizeRequests()
+            .antMatchers(PUBLIC_MATCHES).permitAll()
+            .anyRequest().authenticated();
 
-        /**
-         * Configura a aplicação para não manter sessão HTTP (STATELESS),
-         * pois a autenticação é feita via JWT em cada requisição.
-         */
+        // Define política de sessão como STATELESS
         http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
     }
 
     /**
-     * Configura o provedor de autenticação do Spring Security.
-     * 
+     * Configura a autenticação da aplicação.
+     *
      * <p>
-     * Aqui informamos qual {@link UserDetailsService} usar e qual encoder de senha.
+     * Define qual serviço usar para buscar usuários e qual algoritmo de hash para senhas.
      * </p>
-     * 
-     * @param auth builder para configurar autenticação
-     * @throws Exception se ocorrer erro na configuração de autenticação
+     *
+     * @param auth objeto de configuração de autenticação
+     * @throws Exception caso ocorra erro de configuração
      */
     @Override
     protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-        /**
-         * Registra o UserDetailsService e o BCryptPasswordEncoder para que o Spring
-         * consiga buscar o usuário e comparar a senha enviada com a senha armazenada.
-         */
         auth.userDetailsService(userDetailsService).passwordEncoder(bCryptPasswordEncoder());
     }
 
     /**
-     * Define a configuração de CORS para a aplicação.
-     * 
+     * Configuração de CORS (Cross-Origin Resource Sharing).
+     *
      * <p>
-     * Este bean é usado pelo Spring Security para resolver as requisições CORS.
-     * applyPermitDefaultValues() já define métodos GET, POST, HEAD e headers comuns.
-     * Depois adicionamos explicitamente outros métodos como PUT e DELETE.
+     * Permite que frontends em domínios diferentes consumam a API com métodos REST específicos.
      * </p>
-     * 
-     * @return fonte de configuração CORS
+     *
+     * @return {@link CorsConfigurationSource} configurado para toda a aplicação
      */
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
-        /**
-         * Cria uma configuração CORS com valores padrão (origens, headers, credenciais).
-         */
         CorsConfiguration configuration = new CorsConfiguration().applyPermitDefaultValues();
-
-        /**
-         * Permite explicitamente os métodos HTTP usados pela API REST.
-         */
         configuration.setAllowedMethods(Arrays.asList("POST", "GET", "PUT", "DELETE", "OPTIONS"));
 
-        /**
-         * Fonte baseada em URL para registrar as configurações de CORS para todas as rotas.
-         */
-        final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-
-        /**
-         * Registra a configuração CORS para todas as rotas (/**).
-         */
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
-
-        /**
-         * Retorna a fonte de configuração CORS.
-         */
         return source;
     }
 
     /**
-     * Bean que provê o {@link BCryptPasswordEncoder} usado para criptografar senhas.
-     * 
-     * <p>
-     * Usar BCrypt é uma boa prática para armazenamento seguro de senhas.
-     * </p>
-     * 
-     * @return um {@link BCryptPasswordEncoder} pronto para uso
+     * Bean que disponibiliza {@link BCryptPasswordEncoder} para
+     * criptografar e validar senhas de forma segura.
+     *
+     * @return instância de {@link BCryptPasswordEncoder}
      */
     @Bean
     public BCryptPasswordEncoder bCryptPasswordEncoder() {
-        /**
-         * Cria e retorna a instância de BCryptPasswordEncoder.
-         */
         return new BCryptPasswordEncoder();
     }
-
 }
