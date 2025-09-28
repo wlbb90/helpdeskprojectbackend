@@ -1,85 +1,91 @@
 package com.wagner.helpdesk.domain.enums;
 
 /**
- * The Enum Status.
- * @author wagner.braga
+ * Enumeração {@code Status} representa os possíveis estados de um chamado no sistema de helpdesk.
+ *
+ * <p>
+ * Cada status possui um código fixo e uma descrição textual, garantindo que a ordem e os valores permaneçam consistentes,
+ * mesmo se novos status forem adicionados no futuro.
+ * </p>
+ *
+ * Status disponíveis:
+ * <ul>
+ *   <li>{@link #ABERTO} - Chamado recém-criado, ainda não iniciado.</li>
+ *   <li>{@link #ANDAMENTO} - Chamado em andamento, sendo tratado pelo técnico.</li>
+ *   <li>{@link #ENCERRADO} - Chamado concluído e encerrado.</li>
+ * </ul>
+ * 
+ * <p>Autor: Wagner Braga</p>
  */
 public enum Status {
 
-	/*
-	 * Considerando que este enum funciona com um array, a visualização a nível de banco os posicionaria de acordo
-	 * com  sequência definida aqui iniciando por 0. Dessa forma, caso fosse adicionado mais um item ao enum, esta
-	 * classificação poderia perder a ordem definida inicialmente. A solução mais simoples é adicionar um código
-	 * com valor fixo e uma descrição, conforme feito a seguir. Assim a equencia definida inicialmente não se perde
-	 * e pode-se adicionar mais status ao enum sem prejuízos.
-	 */
-	
-	/** The aberto. */
-	ABERTO(0, "ABERTO"),
-	
-	/** The andamento. */
-	ANDAMENTO(1, "ANDAMENTO"),
-	
-	/** The encerrado. */
-	ENCERRADO(2, "ENCERRADO");
-	
-	/** The codigo. */
-	private Integer codigo;
-	
-	/** The descricao. */
-	private String descricao;
-	
-	/**
-	 * Instantiates a new status.
-	 *
-	 * @param codigo the codigo
-	 * @param descricao the descricao
-	 */
-	private Status(Integer codigo, String descricao) {
-		this.codigo = codigo;
-		this.descricao = descricao;
-	}
-	
-	/**
-	 * Gets the codigo.
-	 *
-	 * @return the codigo
-	 */
-	public Integer getCodigo() {
-		return codigo;
-	}
-	
-	/**
-	 * Gets the descricao.
-	 *
-	 * @return the descricao
-	 */
-	public String getDescricao() {
-		return descricao;
-	}
-	
-	/**
-	 * To enum.
-	 *
-	 * Este método, chamado toEnum, serve como um conversor.
-	 * Ele recebe um código numérico (Integer) e o transforma na sua constante de enum Status correspondente.
-	 * Se o código não existir, ele lança um erro para indicar que o valor é inválido.
-	 * 
-	 * @param codigo the codigo
-	 * @return the status
-	 */
-	public static Status toEnum(Integer codigo) {
-		if(codigo == null) {
-			return null;
-		}
-		
-		for(Status x : Status.values()) {
-			if(codigo.equals(x.getCodigo())) {
-				return x;
-			}
-		}
-		
-		throw new IllegalArgumentException("Status Inválido");
-	}
-	
+    /** Chamado recém-criado, ainda não iniciado. */
+    ABERTO(0, "ABERTO"),
+
+    /** Chamado em andamento, sendo tratado pelo técnico. */
+    ANDAMENTO(1, "ANDAMENTO"),
+
+    /** Chamado concluído e encerrado. */
+    ENCERRADO(2, "ENCERRADO");
+
+    /** Código numérico fixo do status. */
+    private Integer codigo;
+
+    /** Descrição textual do status. */
+    private String descricao;
+
+    /**
+     * Construtor da enumeração.
+     *
+     * @param codigo    código fixo do status
+     * @param descricao descrição textual do status
+     */
+    private Status(Integer codigo, String descricao) {
+        this.codigo = codigo;
+        this.descricao = descricao;
+    }
+
+    /**
+     * Obtém o código do status.
+     *
+     * @return código fixo do status
+     */
+    public Integer getCodigo() {
+        return codigo;
+    }
+
+    /**
+     * Obtém a descrição do status.
+     *
+     * @return descrição textual do status
+     */
+    public String getDescricao() {
+        return descricao;
+    }
+
+    /**
+     * Converte um código numérico para o correspondente {@link Status}.
+     *
+     * <p>
+     * Este método permite transformar um código (Integer) em sua constante de enum correspondente.
+     * Se o código não corresponder a nenhum status definido, lança {@link IllegalArgumentException}.
+     * </p>
+     *
+     * @param codigo código do status
+     * @return constante {@link Status} correspondente ao código
+     * @throws IllegalArgumentException se o código não for válido
+     */
+    public static Status toEnum(Integer codigo) {
+        if (codigo == null) {
+            return null;
+        }
+
+        for (Status x : Status.values()) {
+            if (codigo.equals(x.getCodigo())) {
+                return x;
+            }
+        }
+
+        throw new IllegalArgumentException("Status Inválido");
+    }
 }
