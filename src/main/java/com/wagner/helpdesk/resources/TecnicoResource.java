@@ -126,7 +126,7 @@ public class TecnicoResource {
      * @param id Identificador do técnico a ser excluído.
      * @return {@link ResponseEntity} com status 204 No Content se a exclusão for bem-sucedida.
      */
-    @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @DeleteMapping(value = "/{id}") // DELETE /tecnicos/{id}
     public ResponseEntity<TecnicoDTO> delete(@PathVariable Integer id) {
         service.delete(id);

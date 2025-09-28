@@ -125,7 +125,7 @@ public class ClienteResource {
      * @param id Identificador do cliente a ser removido.
      * @return {@link ResponseEntity} com status 204 No Content se a exclusão for bem-sucedida.
      */
-    @PreAuthorize("hasAnyRole('CLIENTE')")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @DeleteMapping(value = "/{id}") // DELETE /clientes/{id}
     public ResponseEntity<ClienteDTO> delete(@PathVariable Integer id) {
         service.delete(id);
