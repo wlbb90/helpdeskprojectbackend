@@ -62,9 +62,9 @@ public class DBService {
         // Criação de um técnico com senha criptografada e perfil ADMIN
         Tecnico tec1 = new Tecnico(
             null, 
-            "Bill Gates", 
+            "Wagner Braga",
             "76045777093", 
-            "bill@mail.com", 
+            "wagner@mail.com",
             encoder.encode("123")
         );
         tec1.addPerfil(Perfil.ADMIN);
