@@ -82,9 +82,14 @@ public class ChamadoService {
      * @return {@link Chamado} atualizado e salvo no banco.
      */
     public Chamado update(Integer id, @Valid ChamadoDTO objDto) {
-        objDto.setId(null); // Garante que não haja conflito de ID no DTO.
+        objDto.setId(id);
+
         Chamado oldObj = findById(id);
-        oldObj = newChamado(objDto);
+        if (oldObj == null) {
+            return null;
+        }
+        oldObj = updateChamado(oldObj, objDto);
+
         return repository.save(oldObj);
     }
 
@@ -135,4 +140,37 @@ public class ChamadoService {
 
         return chamado;
     }
+
+    /**
+     * Preenche/Atualiza as informações de um objeto {@link Chamado} com base em um {@link ChamadoDTO}.
+     * Este método é usado tanto para criação (se chamado for novo) quanto para atualização.
+     *
+     * @param chamado O objeto Chamado a ser preenchido/atualizado.
+     * @param obj DTO contendo os dados do chamado.
+     * @return Instância de {@link Chamado} preenchida/atualizada.
+     */
+    private Chamado updateChamado(Chamado chamado, ChamadoDTO obj) {
+        Tecnico tecnico = tecnicoService.findById(obj.getTecnico());
+        Cliente cliente = clienteService.findById(obj.getCliente());
+
+
+        if (obj.getStatus().equals(2) && chamado.getDataFechamento() == null) {
+            chamado.setDataFechamento(LocalDate.now());
+        }
+
+        if (obj.getId() != null) {
+            chamado.setId(obj.getId());
+        }
+
+
+        chamado.setTecnico(tecnico);
+        chamado.setCliente(cliente);
+        chamado.setPrioridade(Prioridade.toEnum(obj.getPrioridade()));
+        chamado.setStatus(Status.toEnum(obj.getStatus()));
+        chamado.setTitulo(obj.getTitulo());
+        chamado.setObservacoes(obj.getObservacoes());
+
+        return chamado;
+    }
+
 }
