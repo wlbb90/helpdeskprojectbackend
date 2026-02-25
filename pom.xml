@@ -9,7 +9,7 @@
 		<relativePath/> </parent>
 	<groupId>com.turmaa</groupId>
 	<artifactId>helpdesk</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1</version>
 	<name>helpdesk</name>
 	<description>help desk with spring boot</description>
 	<properties>
